@@ -222,3 +222,122 @@ end $$;
 do $$ begin
   perform dev.check((select count(*) from public.achievements) = 11, 'achievements are seeded');
 end $$;
+
+-- ---------------------------------------------------------------------------
+-- Social: activity events and the follower privacy boundary
+--
+-- The governing rule is that progress is shareable and money is not. These
+-- assertions are the ones that matter most in the whole file: a mistake here
+-- leaks someone's finances to anyone who follows them.
+-- ---------------------------------------------------------------------------
+
+do $$
+declare node_events int; goal_events int;
+begin
+  select count(*) into node_events from public.activity_events
+  where user_id = '11111111-1111-1111-1111-111111111111' and kind = 'node_completed';
+  select count(*) into goal_events from public.activity_events
+  where user_id = '11111111-1111-1111-1111-111111111111' and kind = 'goal_completed';
+
+  -- Two nodes were inserted complete, and a third was later updated to complete.
+  perform dev.check(node_events = 3, 'completing a node emits an activity event');
+  -- Two goals were inserted already complete.
+  perform dev.check(goal_events = 2, 'completing a goal emits an activity event');
+end $$;
+
+-- Re-saving something already complete must not repost it.
+update public.node_progress set notes = 'touched'
+where user_id = '11111111-1111-1111-1111-111111111111'
+  and node_id = 'cccccccc-0000-0000-0000-000000000001';
+
+do $$
+declare node_events int;
+begin
+  select count(*) into node_events from public.activity_events
+  where user_id = '11111111-1111-1111-1111-111111111111' and kind = 'node_completed';
+
+  perform dev.check(node_events = 3, 'editing a completed node does not repost it');
+end $$;
+
+do $$
+declare payload jsonb;
+begin
+  select ae.payload into payload from public.activity_events ae
+  where ae.kind = 'goal_completed' limit 1;
+
+  perform dev.check(payload ? 'goal_name', 'a goal event carries the goal name');
+  -- The whole point of the boundary: what you are saving for is shareable,
+  -- what it costs you is not.
+  perform dev.check(not (payload ? 'target_cost_pence'), 'a goal event carries no cost');
+  perform dev.check(not (payload ? 'amount_pence'), 'a goal event carries no amount');
+end $$;
+
+-- A stranger sees nothing.
+set role authenticated;
+set test.uid = '22222222-2222-2222-2222-222222222222';
+do $$ begin
+  perform dev.check((select count(*) from public.activity_events) = 0,
+    'activity is hidden from someone who does not follow you');
+  perform dev.check((select count(*) from public.followed_player_stats()) = 0,
+    'followed_player_stats returns nothing without a follow');
+end $$;
+reset role;
+
+-- A pending follow request grants nothing.
+insert into public.follows (follower_id, followee_id, status)
+values ('22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', 'pending');
+
+set role authenticated;
+set test.uid = '22222222-2222-2222-2222-222222222222';
+do $$ begin
+  perform dev.check((select count(*) from public.activity_events) = 0,
+    'a pending follow grants no activity');
+  perform dev.check((select count(*) from public.followed_player_stats()) = 0,
+    'a pending follow grants no stats');
+end $$;
+reset role;
+
+-- Accepting it grants progress, and only progress.
+update public.follows set status = 'accepted'
+where follower_id = '22222222-2222-2222-2222-222222222222'
+  and followee_id = '11111111-1111-1111-1111-111111111111';
+
+set role authenticated;
+set test.uid = '22222222-2222-2222-2222-222222222222';
+do $$
+declare s record;
+begin
+  perform dev.check((select count(*) from public.activity_events) = 5,
+    'an accepted follow reveals activity');
+
+  select * into s from public.followed_player_stats() limit 1;
+  perform dev.check(s.display_name = 'Aiden', 'followed stats name the person');
+  perform dev.check(s.earned_xp = 70, 'followed stats include XP');
+  perform dev.check(s.nodes_completed = 3, 'followed stats include skills completed');
+
+  -- The critical assertions. A follower must still see none of the money.
+  perform dev.check((select count(*) from public.goals) = 0,
+    'a follower still cannot read goals');
+  perform dev.check((select count(*) from public.contributions) = 0,
+    'a follower still cannot read contributions');
+  perform dev.check((select count(*) from public.income_sources) = 0,
+    'a follower still cannot read income');
+  perform dev.check((select count(*) from public.expenses) = 0,
+    'a follower still cannot read outgoings');
+  perform dev.check((select count(*) from public.goal_balances) = 0,
+    'a follower still cannot read goal balances');
+end $$;
+reset role;
+
+-- The function must not expose a financial column at all, whoever calls it.
+do $$
+declare money_columns int;
+begin
+  select count(*) into money_columns
+  from information_schema.columns
+  where table_schema = 'public'
+    and table_name = 'followed_player_stats'
+    and (column_name like '%pence%' or column_name like '%saved%' or column_name like '%cost%');
+
+  perform dev.check(money_columns = 0, 'followed_player_stats exposes no financial column');
+end $$;

@@ -25,12 +25,20 @@ docker run --rm -d --name "$CONTAINER" \
   -e POSTGRES_PASSWORD="$PASSWORD" \
   -p "${PORT}:5432" postgres:16 >/dev/null
 
+export PGPASSWORD="$PASSWORD"
+
+# pg_isready reports ready during initdb's own temporary startup, so the first
+# real connection can still be refused. Wait on an actual query instead.
+ready=false
 for _ in $(seq 1 60); do
-  if docker exec "$CONTAINER" pg_isready -U postgres >/dev/null 2>&1; then break; fi
+  if psql "$DB_URL" -q -c 'select 1' >/dev/null 2>&1; then ready=true; break; fi
   sleep 1
 done
 
-export PGPASSWORD="$PASSWORD"
+if [ "$ready" != true ]; then
+  echo "Postgres did not become ready in time" >&2
+  exit 1
+fi
 
 echo "==> Applying auth stub"
 psql "$DB_URL" -q -v ON_ERROR_STOP=1 -f "${REPO_ROOT}/supabase/dev/auth-stub.sql"

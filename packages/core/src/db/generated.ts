@@ -30,6 +30,45 @@ export type Database = {
         }
         Relationships: []
       }
+      activity_events: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          payload: Json
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          payload?: Json
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          payload?: Json
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activity_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "player_stats"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "activity_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contributions: {
         Row: {
           amount_pence: number
@@ -681,6 +720,17 @@ export type Database = {
     Functions: {
       can_read_tree: { Args: { target: string }; Returns: boolean }
       dearmor: { Args: { "": string }; Returns: string }
+      followed_player_stats: {
+        Args: never
+        Returns: {
+          avatar_sprite: string
+          display_name: string
+          earned_xp: number
+          nodes_completed: number
+          trees_completed: number
+          user_id: string
+        }[]
+      }
       gen_random_uuid: { Args: never; Returns: string }
       gen_salt: { Args: { "": string }; Returns: string }
       pgp_armor_headers: {
