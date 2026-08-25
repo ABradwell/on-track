@@ -93,6 +93,31 @@ pnpm mobile
 iOS is kept buildable but is not being built. Putting it on an iPhone beyond a
 7-day sideload needs an Apple Developer account for TestFlight.
 
+## Git hooks
+
+`pnpm install` installs the husky hooks. Before every commit, `gitleaks` scans
+the staged diff for secrets through `scripts/gitleaks-guard.sh`, so it needs the
+binary on PATH:
+
+```bash
+brew install gitleaks
+```
+
+The hook fails closed. With `gitleaks` missing the commit is refused rather than
+waved through unchecked, because a secret gate that silently stops working is
+worse than none: you stop watching for the mistake it was meant to catch.
+
+It reads the index rather than the working tree. So `apps/mobile/.env.local` is
+never scanned while it stays untracked and ignored, and is scanned the moment
+anyone stages it. That is the case worth catching here. The `EXPO_PUBLIC_` keys
+in that file are safe to hold, the service role key is not, and nothing about
+the file's name distinguishes them.
+
+When a finding is a false positive, mark the line rather than reaching for
+`--no-verify`, which skips lint-staged as well: append `gitleaks:allow` as a
+comment on the line, or add the fingerprint the hook printed to
+`.gitleaksignore`.
+
 ## Verifying it works
 
 - Sign in, force-quit the app, and reopen it. The session should restore from

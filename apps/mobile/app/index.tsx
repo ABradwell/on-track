@@ -235,7 +235,10 @@ export default function PlanScreen() {
       ) : null}
 
       <View className="gap-3">
-        <PixelText variant="title">GOALS</PixelText>
+        <View className="flex-row items-center justify-between">
+          <PixelText variant="title">GOALS</PixelText>
+          <PixelButton label="MANAGE" tone="ghost" onPress={() => router.push('/goals')} />
+        </View>
 
         {goals.length === 0 ? (
           <PixelPanel tone="ink" raised={false}>
