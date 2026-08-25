@@ -142,6 +142,7 @@ export default function PlanScreen() {
             Add your salary and outgoings and this screen will work out which goal to fund first,
             and when each one lands.
           </PixelText>
+          <PixelButton label="ADD INCOME" className="mt-4" onPress={() => router.push('/income')} />
         </PixelPanel>
       </Screen>
     )
@@ -175,7 +176,10 @@ export default function PlanScreen() {
       ) : null}
 
       <PixelPanel>
-        <PixelText variant="title">TAKE-HOME</PixelText>
+        <View className="flex-row items-center justify-between">
+          <PixelText variant="title">TAKE-HOME</PixelText>
+          <PixelButton label="EDIT" tone="ghost" onPress={() => router.push('/income')} />
+        </View>
 
         <View className="mt-3">
           <Row label="Gross" value={formatPence(netPay.grossAnnual)} tone="bone" />
@@ -208,6 +212,12 @@ export default function PlanScreen() {
         <PixelText variant="body" className="mt-1">
           after {formatPence(monthlyOutgoings)} of outgoings
         </PixelText>
+        <PixelButton
+          label="EDIT OUTGOINGS"
+          tone="ghost"
+          className="mt-4"
+          onPress={() => router.push('/expenses')}
+        />
       </PixelPanel>
 
       {goals.length > 0 ? (

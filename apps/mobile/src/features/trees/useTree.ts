@@ -11,6 +11,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useMemo, useState } from 'react'
 
 import { useSession } from '@/features/auth/useSession'
+import { queryKeys } from '@/lib/queryKeys'
 import { isSupabaseConfigured, requireSupabase } from '@/lib/supabase'
 import { JEWELLERY_EDGES, JEWELLERY_NODES, JEWELLERY_PROGRESS } from './jewelleryTree'
 
@@ -54,7 +55,7 @@ export function useTree(treeId: string | null): TreeState {
   const [demoProgress, setDemoProgress] = useState<Record<string, NodeStatus>>(JEWELLERY_PROGRESS)
 
   const contentsQuery = useQuery({
-    queryKey: ['tree-contents', treeId],
+    queryKey: queryKeys.treeContents(treeId),
     queryFn: () => fetchTreeContents(requireSupabase(), treeId as string),
     enabled: live,
   })
@@ -70,7 +71,7 @@ export function useTree(treeId: string | null): TreeState {
   const nodeIds = useMemo(() => contents?.nodes.map((n) => n.id) ?? [], [contents])
 
   const progressQuery = useQuery({
-    queryKey: ['tree-progress', treeId, userId],
+    queryKey: queryKeys.treeProgress(treeId, userId),
     queryFn: () => fetchTreeProgress(requireSupabase(), userId as string, nodeIds),
     enabled: live && nodeIds.length > 0,
   })
@@ -84,10 +85,10 @@ export function useTree(treeId: string | null): TreeState {
     mutationFn: ({ nodeId, status }: { nodeId: string; status: NodeStatus }) =>
       setNodeStatus(requireSupabase(), userId as string, nodeId, status),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['tree-progress', treeId, userId] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.treeProgress(treeId, userId) })
       // Completing a node can unlock a goal's prerequisite, which changes the
       // funding order, so the plan is stale too.
-      void queryClient.invalidateQueries({ queryKey: ['plan-inputs', userId] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.planInputs(userId) })
     },
   })
 

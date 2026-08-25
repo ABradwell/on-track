@@ -4,14 +4,18 @@ import {
   monthKeyFromDate,
   restOfUk,
   scotland,
+  type Expense,
   type Goal,
+  type IncomeInput,
   type Plan,
   type PlanInputs,
+  type Region,
 } from '@on-track/core'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 
 import { useSession } from '@/features/auth/useSession'
+import { queryKeys } from '@/lib/queryKeys'
 import { isSupabaseConfigured, requireSupabase } from '@/lib/supabase'
 import { DEMO_EXPENSES, DEMO_GOALS, DEMO_INCOME } from './demoState'
 
@@ -25,6 +29,10 @@ const DEMO_INPUTS: PlanInputs = {
 export interface PlanState {
   plan: Plan | null
   goals: Goal[]
+  /** Raw inputs, so an edit form can prefill from what is already stored. */
+  income: IncomeInput | null
+  expenses: Expense[]
+  region: Region
   /** True when running on placeholder data because Supabase is not configured. */
   isDemo: boolean
   isLoading: boolean
@@ -46,7 +54,7 @@ export function usePlan(): PlanState {
   const live = isSupabaseConfigured && Boolean(userId)
 
   const query = useQuery({
-    queryKey: ['plan-inputs', userId],
+    queryKey: queryKeys.planInputs(userId),
     queryFn: () => fetchPlanInputs(requireSupabase(), userId as string),
     enabled: live,
   })
@@ -71,6 +79,9 @@ export function usePlan(): PlanState {
   return {
     plan,
     goals: inputs?.goals ?? [],
+    income: inputs?.income ?? null,
+    expenses: inputs?.expenses ?? [],
+    region: inputs?.region ?? 'rest_of_uk',
     isDemo: !live,
     isLoading: live && query.isPending,
     error: query.error,

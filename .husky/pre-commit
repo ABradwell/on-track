@@ -1,1 +1,4 @@
+# Secrets first: refuse before lint-staged rewrites any staged file.
+sh scripts/gitleaks-guard.sh
+
 pnpm lint-staged
