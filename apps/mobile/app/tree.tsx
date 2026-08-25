@@ -1,16 +1,13 @@
 import type { NodeStatus } from '@on-track/core'
-import { PixelButton, PixelPanel, PixelText } from '@on-track/pixel-ui'
+import { PixelButton, PixelPanel, PixelProgressBar, PixelText } from '@on-track/pixel-ui'
 import { router } from 'expo-router'
-import { useMemo, useState } from 'react'
+import * as Haptics from 'expo-haptics'
+import { useCallback, useMemo, useState } from 'react'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { SkillTreeCanvas } from '@/canvas/SkillTreeCanvas'
-import {
-  JEWELLERY_EDGES,
-  JEWELLERY_NODES,
-  JEWELLERY_PROGRESS,
-} from '@/features/trees/jewelleryTree'
+import { useTree } from '@/features/trees/useTree'
 
 const STATUS_LABEL: Record<NodeStatus, string> = {
   locked: 'LOCKED',
@@ -30,39 +27,77 @@ export default function TreeScreen() {
   const insets = useSafeAreaInsets()
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
+  // Tree selection lands with the template library. Until then this screen
+  // shows the one seeded tree.
+  const { nodes, edges, statuses, completion, isDemo, isLoading, error, setStatus, isSaving } =
+    useTree(null)
+
   const selected = useMemo(
-    () => JEWELLERY_NODES.find((n) => n.id === selectedId) ?? null,
-    [selectedId],
+    () => nodes.find((n) => n.id === selectedId) ?? null,
+    [nodes, selectedId],
   )
 
   const prerequisites = useMemo(() => {
     if (!selectedId) return []
 
-    return JEWELLERY_EDGES.filter((e) => e.to === selectedId).map(
-      (e) => JEWELLERY_NODES.find((n) => n.id === e.from)?.title ?? e.from,
-    )
-  }, [selectedId])
+    return edges
+      .filter((e) => e.to === selectedId)
+      .map((e) => nodes.find((n) => n.id === e.from)?.title ?? e.from)
+  }, [edges, nodes, selectedId])
 
-  const status: NodeStatus = selectedId ? (JEWELLERY_PROGRESS[selectedId] ?? 'locked') : 'locked'
+  const status: NodeStatus = selectedId ? (statuses[selectedId] ?? 'locked') : 'locked'
+
+  const onAdvance = useCallback(
+    (next: NodeStatus) => {
+      if (!selectedId) return
+
+      // A node unlocking is the moment worth feeling.
+      void Haptics.notificationAsync(
+        next === 'complete'
+          ? Haptics.NotificationFeedbackType.Success
+          : Haptics.NotificationFeedbackType.Warning,
+      )
+      setStatus(selectedId, next)
+    },
+    [selectedId, setStatus],
+  )
 
   return (
     <View className="flex-1 bg-void" style={{ paddingTop: insets.top }}>
       <View className="flex-row items-center justify-between px-4 py-3">
-        <View>
+        <View className="flex-1 pr-3">
           <PixelText variant="title">JEWELLERY</PixelText>
+          <PixelProgressBar value={completion.fraction} tone="gold" className="mt-2" />
           <PixelText variant="label" className="mt-1">
-            Tap a node
+            {completion.completed}/{completion.total} · {completion.earnedXp} of{' '}
+            {completion.totalXp} XP
           </PixelText>
         </View>
         <PixelButton label="PLAN" tone="ghost" onPress={() => router.push('/')} />
       </View>
 
-      <SkillTreeCanvas
-        nodes={JEWELLERY_NODES}
-        edges={JEWELLERY_EDGES}
-        progress={JEWELLERY_PROGRESS}
-        onSelectNode={setSelectedId}
-      />
+      {error ? (
+        <View className="px-4 pb-2">
+          <PixelPanel tone="slate" className="border-ember">
+            <PixelText variant="body" className="text-ember">
+              {error.message}
+            </PixelText>
+          </PixelPanel>
+        </View>
+      ) : null}
+
+      {isLoading ? (
+        <View className="flex-1 items-center justify-center">
+          <PixelText variant="title">LOADING…</PixelText>
+        </View>
+      ) : (
+        <SkillTreeCanvas
+          nodes={nodes}
+          edges={edges}
+          progress={statuses}
+          onSelectNode={setSelectedId}
+        />
+      )}
 
       <View className="px-4" style={{ paddingBottom: insets.bottom + 16 }}>
         {selected ? (
@@ -76,12 +111,14 @@ export default function TreeScreen() {
               </PixelText>
             </View>
 
-            <PixelText variant="body" className="mt-2 text-bone">
-              {selected.description}
-            </PixelText>
+            {selected.description ? (
+              <PixelText variant="body" className="mt-2 text-bone">
+                {selected.description}
+              </PixelText>
+            ) : null}
 
             <View className="mt-3 flex-row items-center justify-between">
-              <PixelText variant="label">
+              <PixelText variant="label" className="flex-1 pr-2">
                 {prerequisites.length > 0
                   ? `NEEDS ${prerequisites.join(', ')}`
                   : 'NO PREREQUISITES'}
@@ -90,11 +127,43 @@ export default function TreeScreen() {
                 {selected.xpValue} XP
               </PixelText>
             </View>
+
+            {status === 'available' || status === 'in_progress' ? (
+              <View className="mt-4 flex-row gap-2">
+                {status === 'available' ? (
+                  <PixelButton
+                    label="START"
+                    tone="ghost"
+                    className="flex-1"
+                    disabled={isSaving}
+                    onPress={() => onAdvance('in_progress')}
+                  />
+                ) : null}
+                <PixelButton
+                  label={isSaving ? 'SAVING…' : 'COMPLETE'}
+                  className="flex-1"
+                  disabled={isSaving}
+                  onPress={() => onAdvance('complete')}
+                />
+              </View>
+            ) : null}
+
+            {status === 'complete' ? (
+              <PixelButton
+                label="UNDO"
+                tone="ghost"
+                className="mt-4"
+                disabled={isSaving}
+                onPress={() => onAdvance('available')}
+              />
+            ) : null}
           </PixelPanel>
         ) : (
           <PixelPanel tone="ink" raised={false}>
             <PixelText variant="body">
-              Pinch to zoom, drag to pan. Gold connectors show what is already unlocked.
+              {isDemo
+                ? 'Placeholder tree. Pinch to zoom, drag to pan, tap a node.'
+                : 'Pinch to zoom, drag to pan. Gold connectors show what is unlocked.'}
             </PixelText>
           </PixelPanel>
         )}

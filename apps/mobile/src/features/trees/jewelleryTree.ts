@@ -96,16 +96,16 @@ export const JEWELLERY_EDGES: TreeEdge[] = [
   { from: 'filing', to: 'filigree' },
 ]
 
-/** Stand-in progress until node_progress is wired to Supabase. */
+/**
+ * Stand-in progress until node_progress is wired to Supabase.
+ *
+ * Only records what someone has actually done. Whether the remaining nodes are
+ * locked or ready is derived by deriveNodeStatuses from the edges, because that
+ * answer changes the moment a prerequisite is completed.
+ */
 export const JEWELLERY_PROGRESS: Record<string, NodeStatus> = {
   'bench-safety': 'complete',
   'metal-types': 'complete',
   sawing: 'complete',
   filing: 'in_progress',
-  soldering: 'available',
-  casting: 'available',
-  'ring-sizing': 'locked',
-  'stone-setting': 'locked',
-  bezel: 'locked',
-  filigree: 'locked',
 }
