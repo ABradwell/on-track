@@ -146,6 +146,9 @@ importers:
         specifier: 2.112.4
         version: 2.112.4
     devDependencies:
+      '@types/node':
+        specifier: ^26.3.0
+        version: 26.3.0
       typescript:
         specifier: 6.0.3
         version: 6.0.3
