@@ -1,20 +1,10 @@
-import {
-  compareRoutes,
-  computeNetPay,
-  formatMonthKey,
-  formatPence,
-  monthKeyFromDate,
-  monthlySurplus,
-  restOfUk,
-  ROUTE_LABELS,
-} from '@on-track/core'
+import { formatMonthKey, formatPence, ROUTE_LABELS, type Goal } from '@on-track/core'
 import { PixelButton, PixelPanel, PixelProgressBar, PixelText } from '@on-track/pixel-ui'
 import { router } from 'expo-router'
-import { useMemo } from 'react'
 import { ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { DEMO_EXPENSES, DEMO_GOALS, DEMO_INCOME } from '@/features/plan/demoState'
+import { usePlan } from '@/features/plan/usePlan'
 
 /**
  * Tailwind scans source for complete class strings, so a colour class has to
@@ -44,24 +34,8 @@ function Row({ label, value, tone = 'mist' }: { label: string; value: string; to
   )
 }
 
-export default function PlanScreen() {
+function Screen({ children }: { children: React.ReactNode }) {
   const insets = useSafeAreaInsets()
-
-  const plan = useMemo(() => {
-    const netPay = computeNetPay(DEMO_INCOME, restOfUk)
-    const surplus = monthlySurplus(netPay.netMonthly, DEMO_EXPENSES)
-
-    // The clock is read here, at the edge, and passed in. Nothing inside the
-    // engine reads it, which is what keeps projections reproducible.
-    const startMonth = monthKeyFromDate(new Date())
-    const comparison = compareRoutes(DEMO_GOALS, surplus, { startMonth })
-
-    const recommended = comparison.routes.find((r) => r.routeId === comparison.recommended)
-
-    return { netPay, surplus, comparison, recommended }
-  }, [])
-
-  const { netPay, surplus, comparison, recommended } = plan
 
   return (
     <ScrollView
@@ -83,6 +57,111 @@ export default function PlanScreen() {
         <PixelButton label="TREES" tone="ghost" onPress={() => router.push('/tree')} />
       </View>
 
+      {children}
+    </ScrollView>
+  )
+}
+
+function GoalCard({
+  goal,
+  allocation,
+  landsOn,
+}: {
+  goal: Goal
+  allocation: number | undefined
+  landsOn: string | undefined
+}) {
+  const progress = goal.saved / goal.targetCost
+
+  return (
+    <PixelPanel>
+      <View className="flex-row items-start justify-between">
+        <PixelText variant="title" className="flex-1 pr-2">
+          {goal.name}
+        </PixelText>
+        <PixelText variant="body" className="text-gold">
+          {formatPence(goal.saved)} / {formatPence(goal.targetCost)}
+        </PixelText>
+      </View>
+
+      <PixelProgressBar value={progress} tone={progress >= 1 ? 'jade' : 'gold'} className="mt-3" />
+
+      <View className="mt-3">
+        <Row
+          label="This month"
+          value={allocation !== undefined ? formatPence(allocation) : 'Nothing yet'}
+          tone={allocation !== undefined ? 'sky' : 'steel'}
+        />
+        <Row
+          label="Lands"
+          value={landsOn ? formatMonthKey(landsOn) : 'Out of reach'}
+          tone={landsOn ? 'bone' : 'ember'}
+        />
+        {goal.targetDate ? (
+          <Row label="Deadline" value={formatMonthKey(goal.targetDate)} tone="amber" />
+        ) : null}
+      </View>
+    </PixelPanel>
+  )
+}
+
+export default function PlanScreen() {
+  const { plan, goals, isDemo, isLoading, error, needsIncome } = usePlan()
+
+  if (isLoading) {
+    return (
+      <Screen>
+        <PixelPanel tone="ink" raised={false}>
+          <PixelText variant="title">LOADING…</PixelText>
+        </PixelPanel>
+      </Screen>
+    )
+  }
+
+  if (error) {
+    return (
+      <Screen>
+        <PixelPanel tone="slate" className="border-ember">
+          <PixelText variant="title" className="text-ember">
+            COULD NOT LOAD
+          </PixelText>
+          <PixelText variant="body" className="mt-2">
+            {error.message}
+          </PixelText>
+        </PixelPanel>
+      </Screen>
+    )
+  }
+
+  if (needsIncome || !plan) {
+    return (
+      <Screen>
+        <PixelPanel>
+          <PixelText variant="title">NO INCOME YET</PixelText>
+          <PixelText variant="body" className="mt-2">
+            Add your salary and outgoings and this screen will work out which goal to fund first,
+            and when each one lands.
+          </PixelText>
+        </PixelPanel>
+      </Screen>
+    )
+  }
+
+  const { netPay, monthlySurplus, monthlyOutgoings, comparison, recommended } = plan
+
+  return (
+    <Screen>
+      {isDemo ? (
+        <PixelPanel tone="slate" className="border-arcane">
+          <PixelText variant="title" className="text-arcane">
+            PLACEHOLDER DATA
+          </PixelText>
+          <PixelText variant="body" className="mt-2">
+            Supabase is not configured, so none of this is yours. See docs/setup.md.
+          </PixelText>
+        </PixelPanel>
+      ) : null}
+
       {!netPay.verified ? (
         <PixelPanel tone="slate" className="border-ember">
           <PixelText variant="title" className="text-ember">
@@ -100,11 +179,16 @@ export default function PlanScreen() {
 
         <View className="mt-3">
           <Row label="Gross" value={formatPence(netPay.grossAnnual)} tone="bone" />
-          <Row label="Pension" value={`-${formatPence(netPay.pensionContribution)}`} />
+          {netPay.pensionContribution > 0 ? (
+            <Row label="Pension" value={`-${formatPence(netPay.pensionContribution)}`} />
+          ) : null}
           <Row label="Income tax" value={`-${formatPence(netPay.incomeTax)}`} />
           <Row label="National Insurance" value={`-${formatPence(netPay.nationalInsurance)}`} />
           {netPay.studentLoan > 0 ? (
             <Row label="Student loan" value={`-${formatPence(netPay.studentLoan)}`} />
+          ) : null}
+          {netPay.postgraduateLoan > 0 ? (
+            <Row label="Postgraduate loan" value={`-${formatPence(netPay.postgraduateLoan)}`} />
           ) : null}
         </View>
 
@@ -115,73 +199,53 @@ export default function PlanScreen() {
 
       <PixelPanel>
         <PixelText variant="title">MONTHLY SURPLUS</PixelText>
-        <PixelText variant="stat" className="mt-2 text-2xl">
-          {formatPence(surplus)}
+        <PixelText
+          variant="stat"
+          className={monthlySurplus < 0 ? 'mt-2 text-2xl text-ember' : 'mt-2 text-2xl'}
+        >
+          {formatPence(monthlySurplus)}
         </PixelText>
         <PixelText variant="body" className="mt-1">
-          after {formatPence(netPay.netMonthly - surplus)} of outgoings
+          after {formatPence(monthlyOutgoings)} of outgoings
         </PixelText>
       </PixelPanel>
 
-      <PixelPanel tone="slate">
-        <PixelText variant="title" className="text-gold">
-          RECOMMENDED ROUTE
-        </PixelText>
-        <PixelText variant="stat" className="mt-2">
-          {ROUTE_LABELS[comparison.recommended]}
-        </PixelText>
-        <PixelText variant="body" className="mt-2 text-bone">
-          {comparison.rationale}
-        </PixelText>
-      </PixelPanel>
+      {goals.length > 0 ? (
+        <PixelPanel tone="slate">
+          <PixelText variant="title" className="text-gold">
+            RECOMMENDED ROUTE
+          </PixelText>
+          <PixelText variant="stat" className="mt-2">
+            {ROUTE_LABELS[comparison.recommended]}
+          </PixelText>
+          <PixelText variant="body" className="mt-2 text-bone">
+            {comparison.rationale}
+          </PixelText>
+        </PixelPanel>
+      ) : null}
 
       <View className="gap-3">
         <PixelText variant="title">GOALS</PixelText>
 
-        {DEMO_GOALS.map((goal) => {
-          const completion = recommended?.completions.find((c) => c.goalId === goal.id)
-          const allocation = recommended?.firstMonthAllocations.find((a) => a.goalId === goal.id)
-          const progress = goal.saved / goal.targetCost
-
-          return (
-            <PixelPanel key={goal.id}>
-              <View className="flex-row items-start justify-between">
-                <PixelText variant="title" className="flex-1 pr-2">
-                  {goal.name}
-                </PixelText>
-                <PixelText variant="body" className="text-gold">
-                  {formatPence(goal.saved)} / {formatPence(goal.targetCost)}
-                </PixelText>
-              </View>
-
-              <PixelProgressBar
-                value={progress}
-                tone={progress >= 1 ? 'jade' : 'gold'}
-                className="mt-3"
-              />
-
-              <View className="mt-3">
-                <Row
-                  label="This month"
-                  value={allocation ? formatPence(allocation.amount) : 'Nothing yet'}
-                  tone={allocation ? 'sky' : 'steel'}
-                />
-                <Row
-                  label="Lands"
-                  value={completion ? formatMonthKey(completion.completesOn) : 'Out of reach'}
-                  tone={completion ? 'bone' : 'ember'}
-                />
-                {goal.targetDate ? (
-                  <Row label="Deadline" value={formatMonthKey(goal.targetDate)} tone="amber" />
-                ) : null}
-                {goal.prerequisiteGoalIds?.length ? (
-                  <Row label="Needs first" value={goal.prerequisiteGoalIds.join(', ')} />
-                ) : null}
-              </View>
-            </PixelPanel>
-          )
-        })}
+        {goals.length === 0 ? (
+          <PixelPanel tone="ink" raised={false}>
+            <PixelText variant="body">
+              Nothing to save for yet. Add a goal and it will appear here with a date.
+            </PixelText>
+          </PixelPanel>
+        ) : (
+          goals.map((goal) => (
+            <GoalCard
+              key={goal.id}
+              goal={goal}
+              allocation={
+                recommended?.firstMonthAllocations.find((a) => a.goalId === goal.id)?.amount
+              }
+              landsOn={recommended?.completions.find((c) => c.goalId === goal.id)?.completesOn}
+            />
+          ))
+        )}
       </View>
-    </ScrollView>
+    </Screen>
   )
 }

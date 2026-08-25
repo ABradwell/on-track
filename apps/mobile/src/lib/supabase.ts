@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import type { Database } from '@on-track/core'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { AppState } from 'react-native'
 
@@ -20,8 +21,8 @@ export const isSupabaseConfigured = Boolean(url && anonKey)
  * that, which fails as a confusing intermittent logout. If the session needs
  * hardening later, chunk it across SecureStore keys deliberately.
  */
-export const supabase: SupabaseClient | null = isSupabaseConfigured
-  ? createClient(url!, anonKey!, {
+export const supabase: SupabaseClient<Database> | null = isSupabaseConfigured
+  ? createClient<Database>(url!, anonKey!, {
       auth: {
         storage: AsyncStorage,
         autoRefreshToken: true,
@@ -48,7 +49,7 @@ if (supabase) {
 }
 
 /** Narrow the nullable client at a call site that genuinely requires it. */
-export function requireSupabase(): SupabaseClient {
+export function requireSupabase(): SupabaseClient<Database> {
   if (!supabase) {
     throw new Error(
       'Supabase is not configured. Set EXPO_PUBLIC_SUPABASE_URL and ' +

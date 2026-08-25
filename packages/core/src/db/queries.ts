@@ -3,7 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { NodeStatus, TreeEdge, TreeNode } from '../graph/types'
 import type { Goal } from '../money/allocator'
 import type { Expense } from '../money/surplus'
-import type { IncomeInput } from '../money/types'
+import type { IncomeInput, Region } from '../money/types'
 import type { Database } from './generated'
 import { expenseFromRow, goalFromRow, incomeFromRow, linkGoalPrerequisites } from './mappers'
 
@@ -87,21 +87,45 @@ export async function fetchGoals(db: Db, userId: string): Promise<Goal[]> {
   return linkGoalPrerequisites(withNodes, edges)
 }
 
+export interface Profile {
+  id: string
+  displayName: string
+  avatarSprite: string
+  region: Region
+}
+
+export async function fetchProfile(db: Db, userId: string): Promise<Profile | null> {
+  const result = await db.from('profiles').select('*').eq('id', userId).maybeSingle()
+
+  if (result.error) throw new Error(`Failed to load profile: ${result.error.message}`)
+  if (!result.data) return null
+
+  return {
+    id: result.data.id,
+    displayName: result.data.display_name,
+    avatarSprite: result.data.avatar_sprite,
+    region: result.data.region,
+  }
+}
+
 export interface PlanInputs {
   income: IncomeInput | null
   expenses: Expense[]
   goals: Goal[]
+  /** Decides which income tax bands apply. Scotland's differ from the rest. */
+  region: Region
 }
 
 /** Everything the planning screen needs, in one round trip's worth of latency. */
 export async function fetchPlanInputs(db: Db, userId: string): Promise<PlanInputs> {
-  const [income, expenses, goals] = await Promise.all([
+  const [income, expenses, goals, profile] = await Promise.all([
     fetchActiveIncome(db, userId),
     fetchExpenses(db, userId),
     fetchGoals(db, userId),
+    fetchProfile(db, userId),
   ])
 
-  return { income, expenses, goals }
+  return { income, expenses, goals, region: profile?.region ?? 'rest_of_uk' }
 }
 
 export interface TreeSummary {
