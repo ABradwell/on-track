@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { simulateRoute, type Goal, type RouteId, type SimulateOptions } from './allocator.js'
+import { simulateRoute, type Goal, type RouteId, type SimulateOptions } from './allocator'
 
 const START: SimulateOptions = { startMonth: '2026-08' }
 

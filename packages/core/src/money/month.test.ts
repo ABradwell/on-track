@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { addMonths, compareMonths, isMonthKey, monthKeyFromDate, monthsBetween } from './month.js'
+import { addMonths, compareMonths, isMonthKey, monthKeyFromDate, monthsBetween } from './month'
 
 describe('month arithmetic', () => {
   it('rolls over the year when adding', () => {

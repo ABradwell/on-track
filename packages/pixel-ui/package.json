@@ -1,0 +1,27 @@
+{
+  "name": "@on-track/pixel-ui",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./palette": "./palette.cjs"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "echo \"(no pixel-ui tests yet)\""
+  },
+  "peerDependencies": {
+    "react": "*",
+    "react-native": "*"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.18",
+    "nativewind": "4.2.6",
+    "react": "19.2.3",
+    "react-native": "0.86.2",
+    "typescript": "6.0.3"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "on-track",
+    "slug": "on-track",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "ontrack",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "backgroundColor": "#0b0a13",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#0b0a13"
+    },
+    "android": {
+      "package": "com.abradwell.ontrack",
+      "adaptiveIcon": {
+        "backgroundColor": "#0b0a13"
+      },
+      "edgeToEdgeEnabled": true
+    },
+    "ios": {
+      "bundleIdentifier": "com.abradwell.ontrack",
+      "supportsTablet": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-dev-client",
+      "@react-native-google-signin/google-signin"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

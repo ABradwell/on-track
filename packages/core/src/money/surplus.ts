@@ -1,4 +1,4 @@
-import type { Pence } from './types.js'
+import type { Pence } from './types'
 
 export type ExpenseFrequency = 'monthly' | 'weekly' | 'annual'
 

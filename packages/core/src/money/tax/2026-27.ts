@@ -1,4 +1,4 @@
-import type { LoanThreshold, Pence, StudentLoanPlan, TaxYearConfig } from '../types.js'
+import type { LoanThreshold, Pence, StudentLoanPlan, TaxYearConfig } from '../types'
 
 /**
  * ============================ UNVERIFIED ============================

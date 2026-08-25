@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { restOfUk, scotland } from './tax/2026-27.js'
-import { computeNetPay } from './computeNetPay.js'
-import type { IncomeInput } from './types.js'
+import { restOfUk, scotland } from './tax/2026-27'
+import { computeNetPay } from './computeNetPay'
+import type { IncomeInput } from './types'
 
 /**
  * These expectations are hand-computed against the CURRENTLY SEEDED config.

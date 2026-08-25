@@ -1,0 +1,51 @@
+{
+  "name": "@on-track/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start --dev-client",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "prebuild": "expo prebuild",
+    "doctor": "expo-doctor",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "echo \"(no mobile tests yet)\""
+  },
+  "dependencies": {
+    "@expo-google-fonts/pixelify-sans": "^0.4.2",
+    "@expo-google-fonts/press-start-2p": "^0.4.1",
+    "@expo/metro-runtime": "~57.0.13",
+    "@on-track/core": "workspace:*",
+    "@on-track/pixel-ui": "workspace:*",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-google-signin/google-signin": "^16.1.4",
+    "@shopify/react-native-skia": "2.6.2",
+    "@supabase/supabase-js": "2.112.4",
+    "@tanstack/react-query": "5.102.3",
+    "expo": "~57.0.16",
+    "expo-constants": "~57.0.14",
+    "expo-dev-client": "~57.0.15",
+    "expo-font": "~57.0.1",
+    "expo-haptics": "~57.0.1",
+    "expo-linking": "~57.0.7",
+    "expo-router": "~57.0.16",
+    "expo-status-bar": "~57.0.1",
+    "nativewind": "4.2.6",
+    "react": "19.2.3",
+    "react-native": "0.86.2",
+    "react-native-gesture-handler": "~2.32.0",
+    "react-native-reanimated": "4.5.1",
+    "react-native-safe-area-context": "~5.7.0",
+    "react-native-screens": "~4.26.2",
+    "react-native-worklets": "0.10.1",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.0",
+    "eslint-config-expo": "57.0.1",
+    "tailwindcss": "3.4.19",
+    "typescript": "6.0.3"
+  }
+}

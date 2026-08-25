@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { monthlyExpenseTotal, monthlySurplus, toMonthly, type Expense } from './surplus.js'
+import { monthlyExpenseTotal, monthlySurplus, toMonthly, type Expense } from './surplus'
 
 const expense = (
   over: Partial<Expense> & Pick<Expense, 'id' | 'amount' | 'frequency'>,

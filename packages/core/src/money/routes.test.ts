@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Goal, SimulateOptions } from './allocator.js'
-import { compareRoutes } from './routes.js'
+import type { Goal, SimulateOptions } from './allocator'
+import { compareRoutes } from './routes'
 
 const START: SimulateOptions = { startMonth: '2026-08' }
 

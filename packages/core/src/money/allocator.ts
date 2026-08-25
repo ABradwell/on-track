@@ -1,5 +1,5 @@
-import { addMonths, compareMonths, monthsBetween } from './month.js'
-import type { MonthKey, Pence } from './types.js'
+import { addMonths, compareMonths, monthsBetween } from './month'
+import type { MonthKey, Pence } from './types'
 
 /**
  * Given a monthly surplus and a set of goals, work out which order to fund

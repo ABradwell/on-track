@@ -1,4 +1,4 @@
-import type { MonthKey } from './types.js'
+import type { MonthKey } from './types'
 
 /**
  * Month arithmetic on 'YYYY-MM' keys.

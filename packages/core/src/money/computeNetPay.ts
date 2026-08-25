@@ -5,7 +5,7 @@ import type {
   Pence,
   TaxBand,
   TaxYearConfig,
-} from './types.js'
+} from './types'
 
 interface BandResult {
   total: Pence

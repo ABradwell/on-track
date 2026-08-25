@@ -6,8 +6,8 @@ import {
   type RouteResult,
   type SimulateOptions,
   simulateRoute,
-} from './allocator.js'
-import type { Pence } from './types.js'
+} from './allocator'
+import type { Pence } from './types'
 
 export interface RouteComparison {
   routes: RouteResult[]
