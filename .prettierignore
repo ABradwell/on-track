@@ -1,0 +1,9 @@
+node_modules
+dist
+.turbo
+.expo
+coverage
+pnpm-lock.yaml
+packages/core/src/db/generated.ts
+android
+ios

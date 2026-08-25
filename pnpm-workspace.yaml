@@ -1,0 +1,11 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+# Expo and its native deps run install scripts. pnpm 10 blocks these by default.
+onlyBuiltDependencies:
+  - '@shopify/react-native-skia'
+  - esbuild
+  - expo
+  - sharp
+  - unrs-resolver
