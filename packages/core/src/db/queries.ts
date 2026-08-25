@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
+import { findCycles } from '../graph/layout'
+import { treeToBlueprint, validateBlueprint, type TreeBlueprint } from '../graph/blueprint'
 import type { NodeStatus, TreeEdge, TreeNode } from '../graph/types'
 import type { Goal } from '../money/allocator'
 import type { Expense, ExpenseFrequency } from '../money/surplus'
@@ -8,6 +10,8 @@ import type { Database } from './generated'
 import { expenseFromRow, goalFromRow, incomeFromRow, linkGoalPrerequisites } from './mappers'
 
 export type Db = SupabaseClient<Database>
+
+export type TreeVisibility = Database['public']['Enums']['tree_visibility']
 
 /**
  * Every query here takes the client as an argument rather than importing a
@@ -431,4 +435,232 @@ export async function unlockAchievements(db: Db, userId: string, keys: string[])
   )
 
   if (error) throw new Error(`Failed to record achievements: ${error.message}`)
+}
+
+// ---------------------------------------------------------------------------
+// Tree authoring
+// ---------------------------------------------------------------------------
+
+/**
+ * Create a tree from a blueprint: a template, or a fork of another tree.
+ *
+ * The blueprint is validated first. A cycle is only detectable across the whole
+ * graph, so catching it here gives one clear message rather than a partial
+ * insert followed by a foreign key violation halfway through.
+ *
+ * Node ids are assigned by the database. The returned rows of a multi-row
+ * insert come back in insertion order, which is what maps blueprint keys onto
+ * the new ids; the count is checked rather than assumed.
+ */
+export async function createTreeFromBlueprint(
+  db: Db,
+  userId: string,
+  blueprint: TreeBlueprint,
+  options: { forkedFrom?: string; title?: string } = {},
+): Promise<string> {
+  const problems = validateBlueprint(blueprint)
+  if (problems.length > 0) {
+    throw new Error(problems.map((p) => p.message).join(' '))
+  }
+
+  const treeResult = await db
+    .from('trees')
+    .insert({
+      owner_id: userId,
+      title: options.title ?? blueprint.title,
+      description: blueprint.description,
+      theme_color: blueprint.themeColor,
+      ...(options.forkedFrom ? { forked_from: options.forkedFrom } : {}),
+    })
+    .select('id')
+    .single()
+
+  if (treeResult.error) throw new Error(`Failed to create tree: ${treeResult.error.message}`)
+  const treeId = treeResult.data.id
+
+  const nodeResult = await db
+    .from('nodes')
+    .insert(
+      blueprint.nodes.map((node) => ({
+        tree_id: treeId,
+        title: node.title,
+        description: node.description,
+        tier: node.tier,
+        xp_value: node.xpValue,
+        ...(node.posX !== undefined ? { pos_x: node.posX } : {}),
+        ...(node.posY !== undefined ? { pos_y: node.posY } : {}),
+      })),
+    )
+    .select('id')
+
+  const inserted = unwrap(nodeResult, 'Failed to create skills')
+  if (inserted.length !== blueprint.nodes.length) {
+    throw new Error(
+      `Expected ${blueprint.nodes.length} skills to be created but got ${inserted.length}.`,
+    )
+  }
+
+  const idByKey = new Map<string, string>()
+  blueprint.nodes.forEach((node, index) => {
+    idByKey.set(node.key, inserted[index]!.id)
+  })
+
+  if (blueprint.edges.length > 0) {
+    const { error } = await db.from('node_edges').insert(
+      blueprint.edges.map((edge) => ({
+        tree_id: treeId,
+        from_node: idByKey.get(edge.from) as string,
+        to_node: idByKey.get(edge.to) as string,
+      })),
+    )
+
+    if (error) throw new Error(`Failed to link skills: ${error.message}`)
+  }
+
+  return treeId
+}
+
+/** Read a stored tree back as a blueprint, so it can be forked. */
+export async function fetchTreeBlueprint(db: Db, treeId: string): Promise<TreeBlueprint> {
+  const treeResult = await db
+    .from('trees')
+    .select('title, description, theme_color')
+    .eq('id', treeId)
+    .single()
+
+  if (treeResult.error) throw new Error(`Failed to load tree: ${treeResult.error.message}`)
+
+  const contents = await fetchTreeContents(db, treeId)
+
+  return treeToBlueprint(
+    {
+      title: treeResult.data.title,
+      description: treeResult.data.description,
+      themeColor: treeResult.data.theme_color,
+    },
+    contents.nodes.map((node) => ({
+      id: node.id,
+      title: node.title,
+      description: node.description,
+      tier: 0,
+      xpValue: node.xpValue,
+      ...(node.posX !== undefined ? { posX: node.posX } : {}),
+      ...(node.posY !== undefined ? { posY: node.posY } : {}),
+    })),
+    contents.edges,
+  )
+}
+
+export interface NewNode {
+  title: string
+  description?: string
+  xpValue?: number
+  posX?: number
+  posY?: number
+}
+
+export async function createNode(db: Db, treeId: string, node: NewNode): Promise<string> {
+  const result = await db
+    .from('nodes')
+    .insert({
+      tree_id: treeId,
+      title: node.title,
+      ...(node.description ? { description: node.description } : {}),
+      ...(node.xpValue !== undefined ? { xp_value: node.xpValue } : {}),
+      ...(node.posX !== undefined ? { pos_x: node.posX } : {}),
+      ...(node.posY !== undefined ? { pos_y: node.posY } : {}),
+    })
+    .select('id')
+    .single()
+
+  if (result.error) throw new Error(`Failed to add skill: ${result.error.message}`)
+  return result.data.id
+}
+
+export async function updateNode(db: Db, nodeId: string, changes: Partial<NewNode>): Promise<void> {
+  const { error } = await db
+    .from('nodes')
+    .update({
+      ...(changes.title !== undefined ? { title: changes.title } : {}),
+      ...(changes.description !== undefined ? { description: changes.description } : {}),
+      ...(changes.xpValue !== undefined ? { xp_value: changes.xpValue } : {}),
+      ...(changes.posX !== undefined ? { pos_x: changes.posX } : {}),
+      ...(changes.posY !== undefined ? { pos_y: changes.posY } : {}),
+    })
+    .eq('id', nodeId)
+
+  if (error) throw new Error(`Failed to update skill: ${error.message}`)
+}
+
+/** Deleting a node cascades to its edges and to anyone's progress on it. */
+export async function deleteNode(db: Db, nodeId: string): Promise<void> {
+  const { error } = await db.from('nodes').delete().eq('id', nodeId)
+  if (error) throw new Error(`Failed to delete skill: ${error.message}`)
+}
+
+/**
+ * Link one skill to another, refusing anything that would create a loop.
+ *
+ * The database rejects a node requiring itself, but a longer cycle spans
+ * several rows and no constraint can see it, so the whole graph is checked
+ * against the proposed edge before writing.
+ */
+export async function createEdge(
+  db: Db,
+  treeId: string,
+  fromNode: string,
+  toNode: string,
+): Promise<void> {
+  const contents = await fetchTreeContents(db, treeId)
+  const proposed = [...contents.edges, { from: fromNode, to: toNode }]
+  const cycle = findCycles(contents.nodes, proposed)
+
+  if (cycle.length > 0) {
+    const titles = cycle.map((id) => contents.nodes.find((n) => n.id === id)?.title ?? id).sort()
+    throw new Error(`That would make these skills require each other: ${titles.join(', ')}.`)
+  }
+
+  const { error } = await db
+    .from('node_edges')
+    .insert({ tree_id: treeId, from_node: fromNode, to_node: toNode })
+
+  if (error) throw new Error(`Failed to link skills: ${error.message}`)
+}
+
+export async function deleteEdge(db: Db, fromNode: string, toNode: string): Promise<void> {
+  const { error } = await db
+    .from('node_edges')
+    .delete()
+    .eq('from_node', fromNode)
+    .eq('to_node', toNode)
+
+  if (error) throw new Error(`Failed to unlink skills: ${error.message}`)
+}
+
+export async function updateTree(
+  db: Db,
+  treeId: string,
+  changes: {
+    title?: string
+    description?: string
+    themeColor?: string
+    visibility?: TreeVisibility
+  },
+): Promise<void> {
+  const { error } = await db
+    .from('trees')
+    .update({
+      ...(changes.title !== undefined ? { title: changes.title } : {}),
+      ...(changes.description !== undefined ? { description: changes.description } : {}),
+      ...(changes.themeColor !== undefined ? { theme_color: changes.themeColor } : {}),
+      ...(changes.visibility !== undefined ? { visibility: changes.visibility } : {}),
+    })
+    .eq('id', treeId)
+
+  if (error) throw new Error(`Failed to update tree: ${error.message}`)
+}
+
+export async function deleteTree(db: Db, treeId: string): Promise<void> {
+  const { error } = await db.from('trees').delete().eq('id', treeId)
+  if (error) throw new Error(`Failed to delete tree: ${error.message}`)
 }
