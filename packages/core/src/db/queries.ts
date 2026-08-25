@@ -358,3 +358,77 @@ export async function completeGoal(db: Db, goalId: string): Promise<void> {
 
   if (error) throw new Error(`Failed to complete goal: ${error.message}`)
 }
+
+// ---------------------------------------------------------------------------
+// Player state
+// ---------------------------------------------------------------------------
+
+export interface PlayerStats {
+  earnedXp: number
+  nodesCompleted: number
+  totalSaved: Pence
+  goalsCompleted: number
+  goalsCompletedEarly: number
+  treesCompleted: number
+}
+
+const EMPTY_STATS: PlayerStats = {
+  earnedXp: 0,
+  nodesCompleted: 0,
+  totalSaved: 0,
+  goalsCompleted: 0,
+  goalsCompletedEarly: 0,
+  treesCompleted: 0,
+}
+
+/** Everything is derived by the player_stats view, so nothing here can drift. */
+export async function fetchPlayerStats(db: Db, userId: string): Promise<PlayerStats> {
+  const result = await db.from('player_stats').select('*').eq('user_id', userId).maybeSingle()
+
+  if (result.error) throw new Error(`Failed to load player stats: ${result.error.message}`)
+  if (!result.data) return EMPTY_STATS
+
+  return {
+    earnedXp: result.data.earned_xp ?? 0,
+    nodesCompleted: result.data.nodes_completed ?? 0,
+    totalSaved: result.data.total_saved_pence ?? 0,
+    goalsCompleted: result.data.goals_completed ?? 0,
+    goalsCompletedEarly: result.data.goals_completed_early ?? 0,
+    treesCompleted: result.data.trees_completed ?? 0,
+  }
+}
+
+/** Distinct months with at least one contribution, for the streak calculation. */
+export async function fetchContributionMonths(db: Db, userId: string): Promise<MonthKey[]> {
+  const result = await db
+    .from('contributions')
+    .select('occurred_on')
+    .eq('user_id', userId)
+    .order('occurred_on', { ascending: true })
+
+  const rows = unwrap(result, 'Failed to load contribution history')
+  return [...new Set(rows.map((row) => row.occurred_on.slice(0, 7)))]
+}
+
+export async function fetchUnlockedAchievements(db: Db, userId: string): Promise<string[]> {
+  const result = await db.from('user_achievements').select('achievement_key').eq('user_id', userId)
+
+  return unwrap(result, 'Failed to load achievements').map((row) => row.achievement_key)
+}
+
+/**
+ * Record newly earned achievements.
+ *
+ * Ignores conflicts so a race between two devices, or a retry, cannot fail or
+ * move the original unlock date.
+ */
+export async function unlockAchievements(db: Db, userId: string, keys: string[]): Promise<void> {
+  if (keys.length === 0) return
+
+  const { error } = await db.from('user_achievements').upsert(
+    keys.map((achievement_key) => ({ user_id: userId, achievement_key })),
+    { onConflict: 'user_id,achievement_key', ignoreDuplicates: true },
+  )
+
+  if (error) throw new Error(`Failed to record achievements: ${error.message}`)
+}

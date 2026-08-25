@@ -54,7 +54,10 @@ function Screen({ children }: { children: React.ReactNode }) {
             Your route forward
           </PixelText>
         </View>
-        <PixelButton label="TREES" tone="ghost" onPress={() => router.push('/tree')} />
+        <View className="flex-row gap-2">
+          <PixelButton label="ME" tone="ghost" onPress={() => router.push('/player')} />
+          <PixelButton label="TREES" tone="ghost" onPress={() => router.push('/tree')} />
+        </View>
       </View>
 
       {children}
