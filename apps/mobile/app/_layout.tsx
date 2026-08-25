@@ -10,6 +10,13 @@ import { useEffect } from 'react'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 
+import { AuthGate } from '@/features/auth/AuthGate'
+import { configureGoogleSignIn } from '@/features/auth/google'
+
+// Configure Google Sign-In once, at module load, before any screen can call
+// it. It is a no-op when the client ID is not set.
+configureGoogleSignIn()
+
 // Hold the splash until the pixel fonts are ready. A flash of system font
 // before Press Start 2P loads undoes the aesthetic in the first half second.
 void SplashScreen.preventAutoHideAsync()
@@ -42,12 +49,14 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <StatusBar style="light" />
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: COLORS.void },
-            }}
-          />
+          <AuthGate>
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: COLORS.void },
+              }}
+            />
+          </AuthGate>
         </QueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
