@@ -7,3 +7,6 @@ pnpm-lock.yaml
 packages/core/src/db/generated.ts
 android
 ios
+
+# Prettier has no SQL parser. Migrations are hand-formatted.
+*.sql
