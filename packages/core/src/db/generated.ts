@@ -77,6 +77,13 @@ export type Database = {
             foreignKeyName: "contributions_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
+            referencedRelation: "player_stats"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "contributions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -121,6 +128,13 @@ export type Database = {
             foreignKeyName: "expenses_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
+            referencedRelation: "player_stats"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "expenses_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -150,8 +164,22 @@ export type Database = {
             foreignKeyName: "follows_followee_id_fkey"
             columns: ["followee_id"]
             isOneToOne: false
+            referencedRelation: "player_stats"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "follows_followee_id_fkey"
+            columns: ["followee_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "follows_follower_id_fkey"
+            columns: ["follower_id"]
+            isOneToOne: false
+            referencedRelation: "player_stats"
+            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "follows_follower_id_fkey"
@@ -220,6 +248,13 @@ export type Database = {
             foreignKeyName: "goals_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
+            referencedRelation: "player_stats"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "goals_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -269,6 +304,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "income_sources_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "player_stats"
+            referencedColumns: ["user_id"]
+          },
           {
             foreignKeyName: "income_sources_user_id_fkey"
             columns: ["user_id"]
@@ -353,6 +395,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "nodes"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "node_progress_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "player_stats"
+            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "node_progress_user_id_fkey"
@@ -452,6 +501,13 @@ export type Database = {
             foreignKeyName: "player_state_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: true
+            referencedRelation: "player_stats"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "player_state_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -530,6 +586,13 @@ export type Database = {
             foreignKeyName: "trees_owner_id_fkey"
             columns: ["owner_id"]
             isOneToOne: false
+            referencedRelation: "player_stats"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "trees_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -563,6 +626,13 @@ export type Database = {
             foreignKeyName: "user_achievements_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
+            referencedRelation: "player_stats"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "user_achievements_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -583,10 +653,29 @@ export type Database = {
             foreignKeyName: "goals_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
+            referencedRelation: "player_stats"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "goals_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
+      }
+      player_stats: {
+        Row: {
+          earned_xp: number | null
+          goals_completed: number | null
+          goals_completed_early: number | null
+          nodes_completed: number | null
+          total_saved_pence: number | null
+          trees_completed: number | null
+          user_id: string | null
+        }
+        Relationships: []
       }
     }
     Functions: {
