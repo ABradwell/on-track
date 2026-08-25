@@ -2,8 +2,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import type { NodeStatus, TreeEdge, TreeNode } from '../graph/types'
 import type { Goal } from '../money/allocator'
-import type { Expense } from '../money/surplus'
-import type { IncomeInput, Region } from '../money/types'
+import type { Expense, ExpenseFrequency } from '../money/surplus'
+import type { IncomeInput, MonthKey, Pence, Region } from '../money/types'
 import type { Database } from './generated'
 import { expenseFromRow, goalFromRow, incomeFromRow, linkGoalPrerequisites } from './mappers'
 
@@ -239,4 +239,122 @@ export async function addContribution(
   })
 
   if (error) throw new Error(`Failed to record contribution: ${error.message}`)
+}
+
+// ---------------------------------------------------------------------------
+// Writes
+//
+// Every write derives user_id from the caller rather than trusting a client
+// value. RLS enforces this too, but a mismatch should fail here with a clear
+// message rather than as an opaque policy violation.
+// ---------------------------------------------------------------------------
+
+/**
+ * Save the user's income, replacing whatever is already active.
+ *
+ * The schema allows several income sources; the app currently plans against one
+ * so this updates the active row in place rather than accumulating history.
+ */
+export async function saveIncome(db: Db, userId: string, income: IncomeInput): Promise<void> {
+  const payload = {
+    user_id: userId,
+    gross_annual_pence: income.grossAnnual,
+    // Stored in basis points to keep floats out of the schema.
+    pension_bps: Math.round(income.pensionPct * 10_000),
+    pension_scheme: income.pensionScheme,
+    student_loan_plan: income.studentLoanPlan,
+    has_postgraduate_loan: income.hasPostgraduateLoan,
+  }
+
+  const existing = await db
+    .from('income_sources')
+    .select('id')
+    .eq('user_id', userId)
+    .eq('is_active', true)
+    .limit(1)
+
+  const current = unwrap(existing, 'Failed to check existing income')[0]
+
+  const { error } = current
+    ? await db.from('income_sources').update(payload).eq('id', current.id)
+    : await db.from('income_sources').insert(payload)
+
+  if (error) throw new Error(`Failed to save income: ${error.message}`)
+}
+
+export async function setRegion(db: Db, userId: string, region: Region): Promise<void> {
+  const { error } = await db.from('profiles').update({ region }).eq('id', userId)
+  if (error) throw new Error(`Failed to save region: ${error.message}`)
+}
+
+export interface NewExpense {
+  label: string
+  amount: Pence
+  frequency: ExpenseFrequency
+  category?: string
+}
+
+export async function createExpense(db: Db, userId: string, expense: NewExpense): Promise<void> {
+  const { error } = await db.from('expenses').insert({
+    user_id: userId,
+    label: expense.label,
+    amount_pence: expense.amount,
+    frequency: expense.frequency,
+    ...(expense.category ? { category: expense.category } : {}),
+  })
+
+  if (error) throw new Error(`Failed to add expense: ${error.message}`)
+}
+
+/**
+ * Deactivate rather than delete.
+ *
+ * A removed expense should stop affecting the surplus without erasing the
+ * record of what was being spent, which past projections were based on.
+ */
+export async function deactivateExpense(db: Db, expenseId: string): Promise<void> {
+  const { error } = await db.from('expenses').update({ is_active: false }).eq('id', expenseId)
+  if (error) throw new Error(`Failed to remove expense: ${error.message}`)
+}
+
+export interface NewGoal {
+  name: string
+  targetCost: Pence
+  priority: number
+  targetMonth?: MonthKey
+  kind?: Database['public']['Enums']['goal_kind']
+  nodeId?: string
+}
+
+export async function createGoal(db: Db, userId: string, goal: NewGoal): Promise<string> {
+  const result = await db
+    .from('goals')
+    .insert({
+      user_id: userId,
+      name: goal.name,
+      target_cost_pence: goal.targetCost,
+      priority: goal.priority,
+      ...(goal.targetMonth ? { target_month: goal.targetMonth } : {}),
+      ...(goal.kind ? { kind: goal.kind } : {}),
+      ...(goal.nodeId ? { node_id: goal.nodeId } : {}),
+    })
+    .select('id')
+    .single()
+
+  if (result.error) throw new Error(`Failed to create goal: ${result.error.message}`)
+  return result.data.id
+}
+
+export async function archiveGoal(db: Db, goalId: string): Promise<void> {
+  const { error } = await db.from('goals').update({ status: 'abandoned' }).eq('id', goalId)
+  if (error) throw new Error(`Failed to archive goal: ${error.message}`)
+}
+
+export async function completeGoal(db: Db, goalId: string): Promise<void> {
+  const { error } = await db
+    .from('goals')
+    .update({ status: 'complete', completed_at: new Date().toISOString() })
+    .eq('id', goalId)
+
+  if (error) throw new Error(`Failed to complete goal: ${error.message}`)
 }

@@ -40,3 +40,31 @@ export function formatMonthKey(month: string): string {
   const index = Number(m) - 1
   return `${names[index] ?? '???'} ${year}`
 }
+
+/**
+ * Parse a typed pound amount into pence.
+ *
+ * Returns null for anything that is not a usable positive amount, so a caller
+ * can show a field error rather than silently storing a zero. Accepts what
+ * people actually type: a currency symbol, thousands separators, and either
+ * one or two decimal places.
+ */
+export function parsePoundsToPence(input: string): Pence | null {
+  const cleaned = input.replace(/[£\s,]/g, '')
+  if (cleaned === '') return null
+
+  // Reject anything that is not a plain positive decimal. Number() would
+  // happily accept '0x10', '1e5' and 'Infinity'.
+  if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return null
+
+  const pounds = Number(cleaned)
+  if (!Number.isFinite(pounds)) return null
+
+  return Math.round(pounds * 100)
+}
+
+/** Pence as a plain editable string, with no symbol or separators. */
+export function formatPenceForInput(amount: Pence): string {
+  const pounds = amount / 100
+  return Number.isInteger(pounds) ? String(pounds) : pounds.toFixed(2)
+}
