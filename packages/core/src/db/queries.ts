@@ -664,3 +664,190 @@ export async function deleteTree(db: Db, treeId: string): Promise<void> {
   const { error } = await db.from('trees').delete().eq('id', treeId)
   if (error) throw new Error(`Failed to delete tree: ${error.message}`)
 }
+
+// ---------------------------------------------------------------------------
+// Social
+//
+// Progress is shareable, money is not. Nothing in this section returns a
+// financial figure for anyone other than the caller; see migration
+// 20260825150000 for where that is actually enforced.
+// ---------------------------------------------------------------------------
+
+export interface PublicProfile {
+  id: string
+  displayName: string
+  avatarSprite: string
+}
+
+/** Find someone to follow by display name. Never by email. */
+export async function searchProfiles(
+  db: Db,
+  term: string,
+  excludeUserId: string,
+): Promise<PublicProfile[]> {
+  const trimmed = term.trim()
+  if (trimmed.length < 2) return []
+
+  const result = await db
+    .from('profiles')
+    .select('id, display_name, avatar_sprite')
+    .ilike('display_name', `%${trimmed}%`)
+    .neq('id', excludeUserId)
+    .limit(20)
+
+  return unwrap(result, 'Failed to search').map((row) => ({
+    id: row.id,
+    displayName: row.display_name,
+    avatarSprite: row.avatar_sprite,
+  }))
+}
+
+export type FollowStatus = Database['public']['Enums']['follow_status']
+
+export interface FollowEdge {
+  profile: PublicProfile
+  status: FollowStatus
+  createdAt: string
+}
+
+/** People you follow, or have asked to follow. */
+export async function fetchFollowing(db: Db, userId: string): Promise<FollowEdge[]> {
+  const result = await db
+    .from('follows')
+    .select(
+      'status, created_at, followee:profiles!follows_followee_id_fkey(id, display_name, avatar_sprite)',
+    )
+    .eq('follower_id', userId)
+
+  return unwrap(result, 'Failed to load who you follow')
+    .filter((row) => row.followee !== null)
+    .map((row) => ({
+      profile: {
+        id: row.followee!.id,
+        displayName: row.followee!.display_name,
+        avatarSprite: row.followee!.avatar_sprite,
+      },
+      status: row.status,
+      createdAt: row.created_at,
+    }))
+}
+
+/** People following you, including requests waiting on your decision. */
+export async function fetchFollowers(db: Db, userId: string): Promise<FollowEdge[]> {
+  const result = await db
+    .from('follows')
+    .select(
+      'status, created_at, follower:profiles!follows_follower_id_fkey(id, display_name, avatar_sprite)',
+    )
+    .eq('followee_id', userId)
+
+  return unwrap(result, 'Failed to load your followers')
+    .filter((row) => row.follower !== null)
+    .map((row) => ({
+      profile: {
+        id: row.follower!.id,
+        displayName: row.follower!.display_name,
+        avatarSprite: row.follower!.avatar_sprite,
+      },
+      status: row.status,
+      createdAt: row.created_at,
+    }))
+}
+
+/**
+ * Ask to follow someone.
+ *
+ * Requests start pending and grant nothing until accepted, so following is a
+ * two-sided decision rather than something done to you.
+ */
+export async function requestFollow(db: Db, userId: string, followeeId: string): Promise<void> {
+  const { error } = await db
+    .from('follows')
+    .upsert(
+      { follower_id: userId, followee_id: followeeId, status: 'pending' },
+      { onConflict: 'follower_id,followee_id', ignoreDuplicates: true },
+    )
+
+  if (error) throw new Error(`Failed to send the request: ${error.message}`)
+}
+
+export async function acceptFollow(db: Db, followerId: string, userId: string): Promise<void> {
+  const { error } = await db
+    .from('follows')
+    .update({ status: 'accepted' })
+    .eq('follower_id', followerId)
+    .eq('followee_id', userId)
+
+  if (error) throw new Error(`Failed to accept: ${error.message}`)
+}
+
+/** Works in both directions: withdraw a request, or remove a follower. */
+export async function removeFollow(db: Db, followerId: string, followeeId: string): Promise<void> {
+  const { error } = await db
+    .from('follows')
+    .delete()
+    .eq('follower_id', followerId)
+    .eq('followee_id', followeeId)
+
+  if (error) throw new Error(`Failed to remove: ${error.message}`)
+}
+
+export interface FollowedStats {
+  userId: string
+  displayName: string
+  avatarSprite: string
+  earnedXp: number
+  nodesCompleted: number
+  treesCompleted: number
+}
+
+/**
+ * Progress for everyone whose follow request you have accepted.
+ *
+ * Goes through a SECURITY DEFINER function because the caller has no read
+ * access to their node progress and should not be given any. That function is
+ * the entire surface and returns no financial column.
+ */
+export async function fetchFollowedStats(db: Db): Promise<FollowedStats[]> {
+  const { data, error } = await db.rpc('followed_player_stats')
+
+  if (error) throw new Error(`Failed to load partner progress: ${error.message}`)
+
+  return (data ?? []).map((row) => ({
+    userId: row.user_id,
+    displayName: row.display_name,
+    avatarSprite: row.avatar_sprite,
+    earnedXp: Number(row.earned_xp),
+    nodesCompleted: Number(row.nodes_completed),
+    treesCompleted: Number(row.trees_completed),
+  }))
+}
+
+export interface ActivityEvent {
+  id: string
+  userId: string
+  kind: string
+  payload: Record<string, unknown>
+  createdAt: string
+}
+
+/**
+ * The feed: your own activity and that of anyone who has accepted your follow.
+ *
+ * RLS decides what is visible, so this deliberately does not filter by user.
+ */
+export async function fetchActivity(db: Db, limit = 50): Promise<ActivityEvent[]> {
+  const result = await db
+    .from('activity_events')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(limit)
+
+  return unwrap(result, 'Failed to load activity').map((row) => ({
+    id: row.id,
+    userId: row.user_id,
+    kind: row.kind,
+    payload: (row.payload ?? {}) as Record<string, unknown>,
+    createdAt: row.created_at,
+  }))
+}

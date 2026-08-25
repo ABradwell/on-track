@@ -42,7 +42,10 @@ export default function PlayerScreen() {
     >
       <View className="flex-row items-end justify-between">
         <PixelText variant="display">PLAYER</PixelText>
-        <PixelButton label="BACK" tone="ghost" onPress={() => router.back()} />
+        <View className="flex-row gap-2">
+          <PixelButton label="FRIENDS" tone="ghost" onPress={() => router.push('/friends')} />
+          <PixelButton label="BACK" tone="ghost" onPress={() => router.back()} />
+        </View>
       </View>
 
       {isDemo ? (

@@ -13,4 +13,6 @@ export const queryKeys = {
   trees: () => ['trees'] as const,
   treeBlueprint: (treeId: string) => ['tree-blueprint', treeId] as const,
   player: (userId: string | null) => ['player', userId] as const,
+  social: (userId: string | null) => ['social', userId] as const,
+  activity: (userId: string | null) => ['activity', userId] as const,
 }
