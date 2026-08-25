@@ -50,7 +50,9 @@ export function useTree(treeId: string | null): TreeState {
   const { session } = useSession()
   const queryClient = useQueryClient()
   const userId = session?.user.id ?? null
-  const live = isSupabaseConfigured && Boolean(userId) && Boolean(treeId)
+  // 'demo' is an explicit request for the placeholder tree rather than a
+  // missing id, so the screen works before any tree exists.
+  const live = isSupabaseConfigured && Boolean(userId) && Boolean(treeId) && treeId !== 'demo'
 
   const [demoProgress, setDemoProgress] = useState<Record<string, NodeStatus>>(JEWELLERY_PROGRESS)
 

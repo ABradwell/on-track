@@ -11,5 +11,6 @@ export const queryKeys = {
   treeProgress: (treeId: string | null, userId: string | null) =>
     ['tree-progress', treeId, userId] as const,
   trees: () => ['trees'] as const,
+  treeBlueprint: (treeId: string) => ['tree-blueprint', treeId] as const,
   player: (userId: string | null) => ['player', userId] as const,
 }

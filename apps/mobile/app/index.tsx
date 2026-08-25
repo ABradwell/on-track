@@ -56,7 +56,7 @@ function Screen({ children }: { children: React.ReactNode }) {
         </View>
         <View className="flex-row gap-2">
           <PixelButton label="ME" tone="ghost" onPress={() => router.push('/player')} />
-          <PixelButton label="TREES" tone="ghost" onPress={() => router.push('/tree')} />
+          <PixelButton label="TREES" tone="ghost" onPress={() => router.push('/trees')} />
         </View>
       </View>
 

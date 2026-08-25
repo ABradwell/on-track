@@ -1,6 +1,6 @@
 import type { NodeStatus } from '@on-track/core'
 import { PixelButton, PixelPanel, PixelProgressBar, PixelText } from '@on-track/pixel-ui'
-import { router } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import * as Haptics from 'expo-haptics'
 import { useCallback, useMemo, useState } from 'react'
 import { View } from 'react-native'
@@ -25,12 +25,11 @@ const STATUS_TONE: Record<NodeStatus, string> = {
 
 export default function TreeScreen() {
   const insets = useSafeAreaInsets()
+  const { id } = useLocalSearchParams<{ id: string }>()
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
-  // Tree selection lands with the template library. Until then this screen
-  // shows the one seeded tree.
   const { nodes, edges, statuses, completion, isDemo, isLoading, error, setStatus, isSaving } =
-    useTree(null)
+    useTree(id ?? null)
 
   const selected = useMemo(
     () => nodes.find((n) => n.id === selectedId) ?? null,
@@ -66,14 +65,23 @@ export default function TreeScreen() {
     <View className="flex-1 bg-void" style={{ paddingTop: insets.top }}>
       <View className="flex-row items-center justify-between px-4 py-3">
         <View className="flex-1 pr-3">
-          <PixelText variant="title">JEWELLERY</PixelText>
+          <PixelText variant="title">SKILL TREE</PixelText>
           <PixelProgressBar value={completion.fraction} tone="gold" className="mt-2" />
           <PixelText variant="label" className="mt-1">
             {completion.completed}/{completion.total} · {completion.earnedXp} of{' '}
             {completion.totalXp} XP
           </PixelText>
         </View>
-        <PixelButton label="PLAN" tone="ghost" onPress={() => router.push('/')} />
+        <View className="flex-row gap-2">
+          {!isDemo ? (
+            <PixelButton
+              label="EDIT"
+              tone="ghost"
+              onPress={() => router.push(`/tree/${id}/edit`)}
+            />
+          ) : null}
+          <PixelButton label="BACK" tone="ghost" onPress={() => router.back()} />
+        </View>
       </View>
 
       {error ? (
