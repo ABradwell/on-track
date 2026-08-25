@@ -8,7 +8,8 @@ import {
   restOfUk,
   ROUTE_LABELS,
 } from '@on-track/core'
-import { PixelPanel, PixelProgressBar, PixelText } from '@on-track/pixel-ui'
+import { PixelButton, PixelPanel, PixelProgressBar, PixelText } from '@on-track/pixel-ui'
+import { router } from 'expo-router'
 import { useMemo } from 'react'
 import { ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -72,11 +73,14 @@ export default function PlanScreen() {
         gap: 16,
       }}
     >
-      <View>
-        <PixelText variant="display">ON-TRACK</PixelText>
-        <PixelText variant="label" className="mt-1">
-          Your route forward
-        </PixelText>
+      <View className="flex-row items-end justify-between">
+        <View>
+          <PixelText variant="display">ON-TRACK</PixelText>
+          <PixelText variant="label" className="mt-1">
+            Your route forward
+          </PixelText>
+        </View>
+        <PixelButton label="TREES" tone="ghost" onPress={() => router.push('/tree')} />
       </View>
 
       {!netPay.verified ? (

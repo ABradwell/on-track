@@ -4,3 +4,9 @@
  * needs to be declared as an opaque module.
  */
 declare module '*.css'
+
+/**
+ * Metro resolves font files as assets. Declaring them lets Skia's useFont take
+ * a normal ES import instead of require(), which keeps the lint rule intact.
+ */
+declare module '*.ttf'
