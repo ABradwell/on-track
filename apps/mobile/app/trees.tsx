@@ -31,7 +31,7 @@ function TemplateCard({ template }: { template: TreeBlueprint }) {
       </PixelText>
 
       <PixelButton
-        label={create.isPending ? 'ADDING…' : 'USE THIS'}
+        label={create.isPending ? 'Adding…' : 'Use this'}
         className="mt-4"
         disabled={isDemo || create.isPending}
         onPress={() =>
@@ -70,8 +70,8 @@ export default function TreesScreen() {
       }}
     >
       <View className="flex-row items-end justify-between">
-        <PixelText variant="display">TREES</PixelText>
-        <PixelButton label="BACK" tone="link" onPress={() => router.back()} />
+        <PixelText variant="title">Trees</PixelText>
+        <PixelButton label="Back" tone="link" onPress={() => router.back()} />
       </View>
 
       {isDemo ? (
@@ -80,7 +80,7 @@ export default function TreesScreen() {
             Placeholder mode. You can explore the seeded tree, but saving needs Supabase.
           </PixelText>
           <PixelButton
-            label="OPEN PLACEHOLDER TREE"
+            label="Open placeholder tree"
             className="mt-3"
             onPress={() => router.push('/tree/demo')}
           />
@@ -121,12 +121,12 @@ export default function TreesScreen() {
 
                 <View className="mt-4 flex-row gap-2">
                   <PixelButton
-                    label="OPEN"
+                    label="Open"
                     className="flex-1"
                     onPress={() => router.push(`/tree/${tree.id}`)}
                   />
                   <PixelButton
-                    label="FORK"
+                    label="Fork"
                     tone="link"
                     disabled={fork.isPending}
                     onPress={() =>
@@ -137,7 +137,7 @@ export default function TreesScreen() {
                     }
                   />
                   <PixelButton
-                    label="DELETE"
+                    label="Delete"
                     tone="destroy"
                     disabled={remove.isPending}
                     onPress={() => remove.mutate(tree.id)}

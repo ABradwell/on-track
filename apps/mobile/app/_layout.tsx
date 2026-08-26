@@ -1,12 +1,12 @@
 import '../global.css'
 
-import { PixelifySans_400Regular, PixelifySans_700Bold } from '@expo-google-fonts/pixelify-sans'
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter'
 import { PressStart2P_400Regular, useFonts } from '@expo-google-fonts/press-start-2p'
 import { BlurTargetProvider, COLORS } from '@on-track/pixel-ui'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { SplashScreen, Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import { useCallback, useEffect, useMemo, useState, type RefObject } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
@@ -38,25 +38,31 @@ const ABSOLUTE = { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 } 
 
 export default function RootLayout() {
   /*
-    A plain ref would not be enough. `BlurView` decides whether to re-read its
-    target by comparing `prevProps.blurTarget?.current` against
+    Handing the panels the ref itself would not work. `BlurView` decides whether
+    to re-read its target by comparing `prevProps.blurTarget?.current` against
     `this.props.blurTarget?.current` — and if both props hold the same ref
-    object, those two reads are the same value by definition. A ref filled in on
-    mount is therefore undetectable, and every panel stays unblurred.
+    object, those two reads are equal by definition. A ref filled in on mount is
+    therefore undetectable, and every panel stays unblurred.
 
-    So the node lives in state and the object handed down is rebuilt when it
-    changes. `attach` is stable on purpose: a changing ref callback would make
-    React detach and reattach on every render, which with a setState inside is a
-    loop.
+    So the ref attaches normally and an effect publishes a fresh object once the
+    node exists. The effect matters: setting state from the ref callback itself
+    updates a component React does not consider mounted yet, which it warns
+    about, and there is no reason to be that early — one unblurred frame is
+    invisible.
   */
-  const [skyNode, setSkyNode] = useState<View | null>(null)
-  const attach = useCallback((node: View | null) => setSkyNode(node), [])
-  const blurTarget = useMemo(() => ({ current: skyNode }), [skyNode])
+  const skyRef = useRef<View | null>(null)
+  const [blurTarget, setBlurTarget] = useState<RefObject<View | null> | null>(null)
+
+  useEffect(() => {
+    if (skyRef.current) setBlurTarget({ current: skyRef.current })
+  }, [])
 
   const [fontsLoaded, fontError] = useFonts({
+    // Press Start 2P is still loaded, but only the wordmark uses it now.
     PressStart2P_400Regular,
-    PixelifySans_400Regular,
-    PixelifySans_700Bold,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
   })
 
   useEffect(() => {
@@ -80,13 +86,7 @@ export default function RootLayout() {
           */}
           <BlurTargetProvider value={blurTarget}>
             <View className="flex-1">
-              {/* expo-blur types `ref` as a RefObject, but React has always accepted a
-                  callback ref here and it is what lets the node reach state. */}
-              <BlurTargetView
-                ref={attach as unknown as RefObject<View | null>}
-                style={ABSOLUTE}
-                pointerEvents="none"
-              >
+              <BlurTargetView ref={skyRef} style={ABSOLUTE} pointerEvents="none">
                 <SkyBackdrop />
               </BlurTargetView>
               <AuthGate>

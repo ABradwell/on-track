@@ -18,11 +18,10 @@ export interface PixelSelectProps<T extends string> {
 }
 
 /**
- * A segmented picker.
+ * A picker made of chips.
  *
  * Every option stays visible rather than hiding behind a dropdown, which suits
- * both the era and the fact that these are short, fixed sets: a pension scheme,
- * a repayment plan, a priority.
+ * short fixed sets: a pension scheme, a repayment plan, a priority.
  */
 export function PixelSelect<T extends string>({
   label,
@@ -41,13 +40,11 @@ export function PixelSelect<T extends string>({
         accessibilityRole="button"
         accessibilityState={{ selected }}
         onPress={() => onChange(option.value)}
-        className={`px-3 py-2 ${selected ? 'bg-gold' : 'bg-ink/50 active:bg-slate'}`}
+        className={`rounded-full px-4 py-2 ${
+          selected ? 'bg-gold' : 'border border-bone/10 bg-ink/60 active:bg-slate'
+        }`}
       >
-        <PixelText
-          variant="meta"
-          tone={selected ? 'void' : 'mist'}
-          className="uppercase tracking-wide"
-        >
+        <PixelText variant="meta" tone={selected ? 'void' : 'mist'}>
           {option.label}
         </PixelText>
       </Pressable>
@@ -57,17 +54,17 @@ export function PixelSelect<T extends string>({
   return (
     <View className={className}>
       {label ? (
-        <PixelText variant="meta" className="mb-2">
+        <PixelText variant="label" className="mb-2">
           {label}
         </PixelText>
       ) : null}
 
       {scroll ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} className="grow-0">
-          <View className="flex-row gap-1">{items}</View>
+          <View className="flex-row gap-2">{items}</View>
         </ScrollView>
       ) : (
-        <View className="flex-row flex-wrap gap-1">{items}</View>
+        <View className="flex-row flex-wrap gap-2">{items}</View>
       )}
     </View>
   )

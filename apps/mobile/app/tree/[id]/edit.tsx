@@ -49,7 +49,7 @@ function NodeEditor({
           {node.title}
         </PixelText>
         <PixelButton
-          label={expanded ? 'CLOSE' : 'EDIT'}
+          label={expanded ? 'Close' : 'Edit'}
           tone="link"
           onPress={() => setExpanded((open) => !open)}
         />
@@ -64,7 +64,7 @@ function NodeEditor({
 
       {expanded ? (
         <View className="mt-4">
-          <PixelInput label="NAME" value={title} onChangeText={setTitle} />
+          <PixelInput label="Name" value={title} onChangeText={setTitle} />
           <PixelInput
             label="XP"
             value={xp}
@@ -76,7 +76,7 @@ function NodeEditor({
           />
 
           <PixelButton
-            label={update.isPending ? 'SAVING…' : 'SAVE CHANGES'}
+            label={update.isPending ? 'Saving…' : 'Save changes'}
             className="mt-4"
             disabled={!dirty || !xpValid || update.isPending}
             onPress={() =>
@@ -93,7 +93,7 @@ function NodeEditor({
                     {prerequisite.title}
                   </PixelText>
                   <PixelButton
-                    label="UNLINK"
+                    label="Unlink"
                     tone="link"
                     disabled={unlink.isPending}
                     onPress={() => unlink.mutate({ from: prerequisite.id, to: node.id })}
@@ -106,7 +106,7 @@ function NodeEditor({
           {candidates.length > 0 ? (
             <View className="mt-5">
               <PixelSelect
-                label="ADD A PREREQUISITE"
+                label="Add a prerequisite"
                 value=""
                 options={candidates.map((other) => ({
                   value: other.id,
@@ -122,7 +122,7 @@ function NodeEditor({
           ) : null}
 
           <PixelButton
-            label={remove.isPending ? 'DELETING…' : 'DELETE SKILL'}
+            label={remove.isPending ? 'Deleting…' : 'Delete skill'}
             tone="destroy"
             className="mt-5"
             disabled={remove.isPending}
@@ -188,12 +188,12 @@ export default function EditTreeScreen() {
     >
       <View className="flex-row items-end justify-between">
         <View>
-          <PixelText variant="display">EDIT</PixelText>
+          <PixelText variant="title">Edit</PixelText>
           <PixelText variant="meta" className="mt-1">
             {nodes.length} skills
           </PixelText>
         </View>
-        <PixelButton label="DONE" tone="link" onPress={() => router.back()} />
+        <PixelButton label="Done" tone="link" onPress={() => router.back()} />
       </View>
 
       {error ? (
@@ -208,7 +208,7 @@ export default function EditTreeScreen() {
         <PixelText variant="heading">Add a skill</PixelText>
 
         <PixelInput
-          label="NAME"
+          label="Name"
           value={name}
           onChangeText={setName}
           placeholder="Stone setting"
@@ -228,7 +228,7 @@ export default function EditTreeScreen() {
         </PixelText>
 
         <PixelButton
-          label={create.isPending ? 'ADDING…' : 'ADD'}
+          label={create.isPending ? 'Adding…' : 'Add'}
           className="mt-4"
           disabled={!canAdd || create.isPending}
           onPress={() =>

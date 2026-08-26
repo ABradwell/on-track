@@ -17,27 +17,27 @@ import { useSaveIncome } from '@/features/plan/mutations'
 import { usePlan } from '@/features/plan/usePlan'
 
 const SCHEMES: { value: PensionScheme; label: string }[] = [
-  { value: 'salary_sacrifice', label: 'SACRIFICE' },
-  { value: 'net_pay', label: 'NET PAY' },
-  { value: 'relief_at_source', label: 'AT SOURCE' },
+  { value: 'salary_sacrifice', label: 'Sacrifice' },
+  { value: 'net_pay', label: 'Net pay' },
+  { value: 'relief_at_source', label: 'At source' },
 ]
 
 const PLANS: { value: StudentLoanPlan; label: string }[] = [
-  { value: 'none', label: 'NONE' },
-  { value: 'plan_1', label: 'PLAN 1' },
-  { value: 'plan_2', label: 'PLAN 2' },
-  { value: 'plan_4', label: 'PLAN 4' },
-  { value: 'plan_5', label: 'PLAN 5' },
+  { value: 'none', label: 'None' },
+  { value: 'plan_1', label: 'Plan 1' },
+  { value: 'plan_2', label: 'Plan 2' },
+  { value: 'plan_4', label: 'Plan 4' },
+  { value: 'plan_5', label: 'Plan 5' },
 ]
 
 const REGIONS: { value: Region; label: string }[] = [
   { value: 'rest_of_uk', label: 'ENGLAND / WALES / NI' },
-  { value: 'scotland', label: 'SCOTLAND' },
+  { value: 'scotland', label: 'Scotland' },
 ]
 
 const YES_NO = [
   { value: 'no', label: 'NO' },
-  { value: 'yes', label: 'YES' },
+  { value: 'yes', label: 'Yes' },
 ] as const
 
 export default function IncomeScreen() {
@@ -95,8 +95,8 @@ export default function IncomeScreen() {
       keyboardShouldPersistTaps="handled"
     >
       <View className="flex-row items-end justify-between">
-        <PixelText variant="display">INCOME</PixelText>
-        <PixelButton label="BACK" tone="link" onPress={() => router.back()} />
+        <PixelText variant="title">Income</PixelText>
+        <PixelButton label="Back" tone="link" onPress={() => router.back()} />
       </View>
 
       {isDemo ? (
@@ -107,7 +107,7 @@ export default function IncomeScreen() {
 
       <PixelPanel>
         <PixelInput
-          label="GROSS ANNUAL SALARY"
+          label="Gross annual salary"
           prefix="£"
           value={gross}
           onChangeText={setGross}
@@ -118,7 +118,7 @@ export default function IncomeScreen() {
         />
 
         <PixelInput
-          label="PENSION CONTRIBUTION"
+          label="Pension contribution"
           prefix="%"
           value={pension}
           onChangeText={setPension}
@@ -130,7 +130,7 @@ export default function IncomeScreen() {
         />
 
         <PixelSelect
-          label="PENSION SCHEME"
+          label="Pension scheme"
           value={scheme}
           options={SCHEMES}
           onChange={setScheme}
@@ -146,9 +146,9 @@ export default function IncomeScreen() {
       </PixelPanel>
 
       <PixelPanel>
-        <PixelSelect label="STUDENT LOAN" value={plan} options={PLANS} onChange={setPlan} scroll />
+        <PixelSelect label="Student loan" value={plan} options={PLANS} onChange={setPlan} scroll />
         <PixelSelect
-          label="POSTGRADUATE LOAN"
+          label="Postgraduate loan"
           value={postgrad}
           options={[...YES_NO]}
           onChange={setPostgrad}
@@ -158,7 +158,7 @@ export default function IncomeScreen() {
 
       <PixelPanel>
         <PixelSelect
-          label="WHERE YOU PAY TAX"
+          label="Where you pay tax"
           value={region}
           options={REGIONS}
           onChange={setRegion}
@@ -172,7 +172,7 @@ export default function IncomeScreen() {
       {grossPence !== null ? (
         <PixelPanel tone="wash">
           <PixelText variant="meta">Salary entered</PixelText>
-          <PixelText variant="figure" className="mt-1">
+          <PixelText variant="title" className="mt-1">
             {formatPence(grossPence)}
           </PixelText>
         </PixelPanel>
@@ -187,7 +187,7 @@ export default function IncomeScreen() {
       ) : null}
 
       <PixelButton
-        label={save.isPending ? 'SAVING…' : 'SAVE'}
+        label={save.isPending ? 'Saving…' : 'Save'}
         disabled={!canSave}
         onPress={onSave}
       />

@@ -31,7 +31,7 @@ export function SignInScreen() {
       style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}
     >
       <View className="mb-10 items-center">
-        <PixelText variant="display">ON-TRACK</PixelText>
+        <PixelText variant="mark">on-track</PixelText>
         <PixelText variant="meta" className="mt-3">
           Behaviour, levelled up
         </PixelText>
@@ -39,7 +39,7 @@ export function SignInScreen() {
 
       {isGoogleConfigured ? (
         <PixelButton
-          label={busy ? 'SIGNING IN…' : 'SIGN IN WITH GOOGLE'}
+          label={busy ? 'Signing in…' : 'Sign in with google'}
           onPress={() => void onSignIn()}
           disabled={busy}
         />

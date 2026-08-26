@@ -15,9 +15,9 @@ import { useCreateExpense, useRemoveExpense } from '@/features/plan/mutations'
 import { usePlan } from '@/features/plan/usePlan'
 
 const FREQUENCIES: { value: ExpenseFrequency; label: string }[] = [
-  { value: 'monthly', label: 'MONTHLY' },
-  { value: 'weekly', label: 'WEEKLY' },
-  { value: 'annual', label: 'ANNUAL' },
+  { value: 'monthly', label: 'Monthly' },
+  { value: 'weekly', label: 'Weekly' },
+  { value: 'annual', label: 'Annual' },
 ]
 
 export default function ExpensesScreen() {
@@ -67,13 +67,13 @@ export default function ExpensesScreen() {
       keyboardShouldPersistTaps="handled"
     >
       <View className="flex-row items-end justify-between">
-        <PixelText variant="display">OUTGOINGS</PixelText>
-        <PixelButton label="BACK" tone="link" onPress={() => router.back()} />
+        <PixelText variant="title">Outgoings</PixelText>
+        <PixelButton label="Back" tone="link" onPress={() => router.back()} />
       </View>
 
       <PixelPanel tone="wash">
         <PixelText variant="meta">Total per month</PixelText>
-        <PixelText variant="figure" className="mt-1 text-xl">
+        <PixelText variant="title" className="mt-1">
           {formatPence(monthlyTotal)}
         </PixelText>
         <PixelText variant="body" tone="mist" className="mt-1">
@@ -85,14 +85,14 @@ export default function ExpensesScreen() {
         <PixelText variant="heading">Add an outgoing</PixelText>
 
         <PixelInput
-          label="WHAT IS IT"
+          label="What is it"
           value={label}
           onChangeText={setLabel}
           placeholder="Rent"
           className="mt-3"
         />
         <PixelInput
-          label="AMOUNT"
+          label="Amount"
           prefix="£"
           value={amount}
           onChangeText={setAmount}
@@ -103,7 +103,7 @@ export default function ExpensesScreen() {
           {...(amountError ? { error: amountError } : {})}
         />
         <PixelSelect
-          label="HOW OFTEN"
+          label="How often"
           value={frequency}
           options={FREQUENCIES}
           onChange={setFrequency}
@@ -117,7 +117,7 @@ export default function ExpensesScreen() {
         ) : null}
 
         <PixelButton
-          label={create.isPending ? 'ADDING…' : 'ADD'}
+          label={create.isPending ? 'Adding…' : 'Add'}
           disabled={!canAdd}
           onPress={onAdd}
           className="mt-4"
@@ -159,7 +159,7 @@ export default function ExpensesScreen() {
                   </PixelText>
                 </View>
                 <PixelButton
-                  label="REMOVE"
+                  label="Remove"
                   tone="destroy"
                   disabled={isDemo || remove.isPending}
                   onPress={() => remove.mutate(expense.id)}

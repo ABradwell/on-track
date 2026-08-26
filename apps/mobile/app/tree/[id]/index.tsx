@@ -10,10 +10,10 @@ import { SkillTreeCanvas } from '@/canvas/SkillTreeCanvas'
 import { useTree } from '@/features/trees/useTree'
 
 const STATUS_LABEL: Record<NodeStatus, string> = {
-  locked: 'LOCKED',
-  available: 'READY',
-  in_progress: 'IN PROGRESS',
-  complete: 'COMPLETE',
+  locked: 'Locked',
+  available: 'Ready',
+  in_progress: 'In progress',
+  complete: 'Complete',
 }
 
 const STATUS_TONE: Record<NodeStatus, Tone> = {
@@ -74,9 +74,9 @@ export default function TreeScreen() {
         </View>
         <View className="flex-row gap-2">
           {!isDemo ? (
-            <PixelButton label="EDIT" tone="link" onPress={() => router.push(`/tree/${id}/edit`)} />
+            <PixelButton label="Edit" tone="link" onPress={() => router.push(`/tree/${id}/edit`)} />
           ) : null}
-          <PixelButton label="BACK" tone="link" onPress={() => router.back()} />
+          <PixelButton label="Back" tone="link" onPress={() => router.back()} />
         </View>
       </View>
 
@@ -125,7 +125,7 @@ export default function TreeScreen() {
               <PixelText variant="meta" className="flex-1 pr-2">
                 {prerequisites.length > 0
                   ? `NEEDS ${prerequisites.join(', ')}`
-                  : 'NO PREREQUISITES'}
+                  : 'No prerequisites'}
               </PixelText>
               <PixelText variant="body" tone="gold">
                 {selected.xpValue} XP
@@ -136,7 +136,7 @@ export default function TreeScreen() {
               <View className="mt-4 flex-row gap-2">
                 {status === 'available' ? (
                   <PixelButton
-                    label="START"
+                    label="Start"
                     tone="link"
                     className="flex-1"
                     disabled={isSaving}
@@ -144,7 +144,7 @@ export default function TreeScreen() {
                   />
                 ) : null}
                 <PixelButton
-                  label={isSaving ? 'SAVING…' : 'COMPLETE'}
+                  label={isSaving ? 'Saving…' : 'Complete'}
                   className="flex-1"
                   disabled={isSaving}
                   onPress={() => onAdvance('complete')}
@@ -154,7 +154,7 @@ export default function TreeScreen() {
 
             {status === 'complete' ? (
               <PixelButton
-                label="UNDO"
+                label="Undo"
                 tone="link"
                 className="mt-4"
                 disabled={isSaving}

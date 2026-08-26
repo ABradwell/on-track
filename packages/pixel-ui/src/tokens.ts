@@ -41,20 +41,18 @@ export const SPACE = {
 } as const
 
 export const FONTS = {
-  /** Headings, numbers, stat readouts. Unreadable below ~10px or in paragraphs. */
-  display: 'PressStart2P_400Regular',
-  /** Body copy and anything longer than a few words. */
-  body: 'PixelifySans_400Regular',
-  bodyBold: 'PixelifySans_700Bold',
+  /**
+   * The wordmark, and nothing else.
+   *
+   * Press Start 2P used to carry headings, figures and money. It now appears
+   * once per app launch. The sky is where the era lives; the foreground is
+   * where the numbers live, and those two jobs wanted different faces.
+   */
+  mark: 'PressStart2P_400Regular',
+  body: 'Inter_400Regular',
+  medium: 'Inter_500Medium',
+  semibold: 'Inter_600SemiBold',
 } as const
-
-/**
- * The one remaining offset shadow, on the primary button only.
- *
- * 2px rather than 4px: at Android 2.75x a 4px offset is 11 physical pixels and
- * reads as chrome rather than as relief.
- */
-export const LIFT = 2
 
 /**
  * The dusk ramp behind every screen.
