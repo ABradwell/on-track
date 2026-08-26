@@ -1,0 +1,20 @@
+# The Python side of the toolchain, used only by scripts/graph.sh. None of the
+# app is Python. This exists so the graph tooling installs from a lockfile with
+# `uv sync` rather than from whatever version happens to be on PATH.
+#
+# graphify does the extraction. The base package leaves out the SQL grammar and
+# the plotting stack, so the migrations and the SVG export need the extra three.
+
+[project]
+name = "on-track-tools"
+version = "0"
+requires-python = ">=3.12"
+dependencies = [
+  "graphifyy[sql]>=0.9.50",
+  "matplotlib>=3.9",
+  "scipy>=1.14",
+]
+
+# Not a package. Only the dependencies get installed, never this project.
+[tool.uv]
+package = false
