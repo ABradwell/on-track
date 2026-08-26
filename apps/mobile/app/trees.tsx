@@ -58,10 +58,15 @@ export default function TreesScreen() {
     <ScrollView
       className="flex-1 bg-void"
       contentContainerStyle={{
-        padding: 16,
-        paddingTop: insets.top + 16,
-        paddingBottom: insets.bottom + 32,
-        gap: 16,
+        paddingHorizontal: 24,
+        paddingTop: insets.top + 48,
+        // 96px of empty ground below the last element. The page margin is the
+        // cheapest way to stop a screen feeling crowded at the bottom.
+        paddingBottom: insets.bottom + 96,
+        // 24px binds a group. Section roots add mt-12 on top for the wider
+        // break, so there are two intervals rather than one uniform gap — which
+        // is what let a border become the only available separator before.
+        gap: 24,
       }}
     >
       <View className="flex-row items-end justify-between">
@@ -70,7 +75,7 @@ export default function TreesScreen() {
       </View>
 
       {isDemo ? (
-        <PixelPanel tone="slate" borderTone="arcane">
+        <View>
           <PixelText variant="body" tone="arcane">
             Placeholder mode. You can explore the seeded tree, but saving needs Supabase.
           </PixelText>
@@ -79,7 +84,7 @@ export default function TreesScreen() {
             className="mt-3"
             onPress={() => router.push('/tree/demo')}
           />
-        </PixelPanel>
+        </View>
       ) : null}
 
       {error ? (
@@ -152,7 +157,7 @@ export default function TreesScreen() {
         </View>
       ) : null}
 
-      <View className="gap-3">
+      <View className="mt-12 gap-3">
         <PixelText variant="title">TEMPLATES</PixelText>
         <PixelText variant="body" tone="steel">
           A copy becomes yours to edit. Progress is tracked per person, so you and your partner can

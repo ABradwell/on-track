@@ -79,11 +79,9 @@ export default function FriendsScreen() {
           <PixelText variant="display">FRIENDS</PixelText>
           <PixelButton label="BACK" tone="ghost" onPress={() => router.back()} />
         </View>
-        <PixelPanel tone="slate" borderTone="arcane">
-          <PixelText variant="body" tone="arcane">
-            Following needs Supabase configured and both of you signed in. See docs/setup.md.
-          </PixelText>
-        </PixelPanel>
+        <PixelText variant="body" tone="arcane">
+          Following needs Supabase configured and both of you signed in. See docs/setup.md.
+        </PixelText>
       </ScrollView>
     )
   }
@@ -92,10 +90,15 @@ export default function FriendsScreen() {
     <ScrollView
       className="flex-1 bg-void"
       contentContainerStyle={{
-        padding: 16,
-        paddingTop: insets.top + 16,
-        paddingBottom: insets.bottom + 32,
-        gap: 16,
+        paddingHorizontal: 24,
+        paddingTop: insets.top + 48,
+        // 96px of empty ground below the last element. The page margin is the
+        // cheapest way to stop a screen feeling crowded at the bottom.
+        paddingBottom: insets.bottom + 96,
+        // 24px binds a group. Section roots add mt-12 on top for the wider
+        // break, so there are two intervals rather than one uniform gap — which
+        // is what let a border become the only available separator before.
+        gap: 24,
       }}
       keyboardShouldPersistTaps="handled"
     >
@@ -188,7 +191,7 @@ export default function FriendsScreen() {
         ) : null}
       </PixelPanel>
 
-      <View className="gap-3">
+      <View className="mt-12 gap-3">
         <PixelText variant="title">FOLLOWING</PixelText>
 
         {isLoading ? (
@@ -245,7 +248,7 @@ export default function FriendsScreen() {
         )}
       </View>
 
-      <View className="gap-3">
+      <View className="mt-12 gap-3">
         <PixelText variant="title">ACTIVITY</PixelText>
 
         {events.length === 0 ? (

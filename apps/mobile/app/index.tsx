@@ -29,10 +29,15 @@ function Screen({ children }: { children: React.ReactNode }) {
     <ScrollView
       className="flex-1 bg-void"
       contentContainerStyle={{
-        padding: 16,
-        paddingTop: insets.top + 16,
-        paddingBottom: insets.bottom + 32,
-        gap: 16,
+        paddingHorizontal: 24,
+        paddingTop: insets.top + 48,
+        // 96px of empty ground below the last element. The page margin is the
+        // cheapest way to stop a screen feeling crowded at the bottom.
+        paddingBottom: insets.bottom + 96,
+        // 24px binds a group. Section roots add mt-12 on top for the wider
+        // break, so there are two intervals rather than one uniform gap — which
+        // is what let a border become the only available separator before.
+        gap: 24,
       }}
     >
       <View className="flex-row items-end justify-between">
@@ -143,30 +148,17 @@ export default function PlanScreen() {
 
   return (
     <Screen>
+      {/* Both of these were full bordered panels permanently occupying the top
+          of the screen, competing with the content they were annotating. They
+          keep their meaning as single lines at the point where each one
+          actually applies. */}
       {isDemo ? (
-        <PixelPanel tone="slate" borderTone="arcane">
-          <PixelText variant="title" tone="arcane">
-            PLACEHOLDER DATA
-          </PixelText>
-          <PixelText variant="body" className="mt-2">
-            Supabase is not configured, so none of this is yours. See docs/setup.md.
-          </PixelText>
-        </PixelPanel>
+        <PixelText variant="body" tone="arcane" className="mt-2">
+          Placeholder data — Supabase is not configured, so none of this is yours.
+        </PixelText>
       ) : null}
 
-      {!netPay.verified ? (
-        <PixelPanel tone="slate" borderTone="ember">
-          <PixelText variant="title" tone="ember">
-            UNVERIFIED TAX YEAR
-          </PixelText>
-          <PixelText variant="body" className="mt-2">
-            {netPay.taxYear} figures are seeded from the previous year and have not been checked
-            against gov.uk. Treat these numbers as indicative until they are.
-          </PixelText>
-        </PixelPanel>
-      ) : null}
-
-      <PixelPanel>
+      <PixelPanel className="mt-12">
         <View className="flex-row items-center justify-between">
           <PixelText variant="title">TAKE-HOME</PixelText>
           <PixelButton label="EDIT" tone="ghost" onPress={() => router.push('/income')} />
@@ -190,6 +182,15 @@ export default function PlanScreen() {
         <View className="mt-3 border-t-2 border-steel pt-3">
           <Row label="Net monthly" value={formatPence(netPay.netMonthly)} tone="gold" />
         </View>
+
+        {/* The caveat sits under the figure it qualifies, where it is read,
+            rather than in a red slab at the top that gets learned and skipped. */}
+        {!netPay.verified ? (
+          <PixelText variant="body" tone="amber" className="mt-3">
+            {netPay.taxYear} tables are seeded from the previous year and unchecked against gov.uk.
+            Treat these as indicative.
+          </PixelText>
+        ) : null}
       </PixelPanel>
 
       <PixelPanel>
@@ -228,7 +229,7 @@ export default function PlanScreen() {
         </PixelPanel>
       ) : null}
 
-      <View className="gap-3">
+      <View className="mt-12 gap-3">
         <View className="flex-row items-center justify-between">
           <PixelText variant="title">GOALS</PixelText>
           <PixelButton label="MANAGE" tone="ghost" onPress={() => router.push('/goals')} />

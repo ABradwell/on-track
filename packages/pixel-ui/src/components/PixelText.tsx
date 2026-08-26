@@ -23,7 +23,7 @@ const VARIANTS: Record<Variant, string> = {
   stat: 'font-display text-base',
   money: 'font-display text-2xs',
   body: 'font-body text-base',
-  label: 'font-body text-sm uppercase',
+  label: 'font-body text-sm',
 }
 
 /**
@@ -53,7 +53,7 @@ const DEFAULT_TONE: Record<Variant, Tone> = {
   stat: 'gold',
   money: 'bone',
   body: 'mist',
-  label: 'steel',
+  label: 'mist',
 }
 
 export interface PixelTextProps extends TextProps {

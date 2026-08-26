@@ -36,7 +36,14 @@ const DEFAULT_BORDER: Record<Tone, BorderTone> = {
 export interface PixelPanelProps extends ViewProps {
   tone?: Tone
   borderTone?: BorderTone
-  /** Draw the hard offset shadow behind the panel. */
+  /**
+   * Draw the framed, hard-shadowed treatment.
+   *
+   * Off by default. Wrapping every element in a 4px frame with a 4px shadow is
+   * what made the app read as cluttered: at a uniform gap nothing groups, so a
+   * border became the only available separator and everything got one. A
+   * surface should be a tint you can rest on, not an object with edges.
+   */
   raised?: boolean
   className?: string
 }
@@ -51,22 +58,28 @@ export interface PixelPanelProps extends ViewProps {
 export function PixelPanel({
   tone = 'ink',
   borderTone,
-  raised = true,
+  raised = false,
   className = '',
   children,
   ...rest
 }: PixelPanelProps) {
   const border = BORDERS[borderTone ?? DEFAULT_BORDER[tone]]
 
+  if (!raised) {
+    return (
+      <View className={`p-4 ${FILLS[tone]} ${className}`} {...rest}>
+        {children}
+      </View>
+    )
+  }
+
   return (
     <View className="relative">
-      {raised ? (
-        <View
-          className="absolute bg-void"
-          style={{ left: 4, top: 4, right: -4, bottom: -4 }}
-          pointerEvents="none"
-        />
-      ) : null}
+      <View
+        className="absolute bg-void"
+        style={{ left: 4, top: 4, right: -4, bottom: -4 }}
+        pointerEvents="none"
+      />
 
       <View className={`border-4 p-4 ${FILLS[tone]} ${border} ${className}`} {...rest}>
         {children}

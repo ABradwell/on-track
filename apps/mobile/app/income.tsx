@@ -82,10 +82,15 @@ export default function IncomeScreen() {
     <ScrollView
       className="flex-1 bg-void"
       contentContainerStyle={{
-        padding: 16,
-        paddingTop: insets.top + 16,
-        paddingBottom: insets.bottom + 32,
-        gap: 16,
+        paddingHorizontal: 24,
+        paddingTop: insets.top + 48,
+        // 96px of empty ground below the last element. The page margin is the
+        // cheapest way to stop a screen feeling crowded at the bottom.
+        paddingBottom: insets.bottom + 96,
+        // 24px binds a group. Section roots add mt-12 on top for the wider
+        // break, so there are two intervals rather than one uniform gap — which
+        // is what let a border become the only available separator before.
+        gap: 24,
       }}
       keyboardShouldPersistTaps="handled"
     >
@@ -95,11 +100,9 @@ export default function IncomeScreen() {
       </View>
 
       {isDemo ? (
-        <PixelPanel tone="slate" borderTone="arcane">
-          <PixelText variant="body" tone="arcane">
-            Placeholder mode. Sign in with Supabase configured to save changes.
-          </PixelText>
-        </PixelPanel>
+        <PixelText variant="body" tone="arcane">
+          Placeholder mode. Sign in with Supabase configured to save changes.
+        </PixelText>
       ) : null}
 
       <PixelPanel>

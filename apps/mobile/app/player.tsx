@@ -27,10 +27,15 @@ export default function PlayerScreen() {
     <ScrollView
       className="flex-1 bg-void"
       contentContainerStyle={{
-        padding: 16,
-        paddingTop: insets.top + 16,
-        paddingBottom: insets.bottom + 32,
-        gap: 16,
+        paddingHorizontal: 24,
+        paddingTop: insets.top + 48,
+        // 96px of empty ground below the last element. The page margin is the
+        // cheapest way to stop a screen feeling crowded at the bottom.
+        paddingBottom: insets.bottom + 96,
+        // 24px binds a group. Section roots add mt-12 on top for the wider
+        // break, so there are two intervals rather than one uniform gap — which
+        // is what let a border become the only available separator before.
+        gap: 24,
       }}
     >
       <View className="flex-row items-end justify-between">
@@ -42,11 +47,9 @@ export default function PlayerScreen() {
       </View>
 
       {isDemo ? (
-        <PixelPanel tone="slate" borderTone="arcane">
-          <PixelText variant="body" tone="arcane">
-            Placeholder player. Sign in with Supabase configured to see your own.
-          </PixelText>
-        </PixelPanel>
+        <PixelText variant="body" tone="arcane">
+          Placeholder player. Sign in with Supabase configured to see your own.
+        </PixelText>
       ) : null}
 
       {error ? (
