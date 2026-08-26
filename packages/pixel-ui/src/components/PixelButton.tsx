@@ -1,35 +1,33 @@
 import { useState } from 'react'
 import { Pressable, View, type PressableProps } from 'react-native'
 
-import { LIFT } from '../tokens'
-import { PixelText } from './PixelText'
+import { PixelText, type Tone as TextTone } from './PixelText'
 
 /**
- * Four tones, and only one of them is a rectangle.
+ * Four tones, and only two of them are a shape.
  *
- * Every screen header previously carried two framed buttons that out-weighed
- * the title beside them. A secondary action is something you read, not
- * something with a box round it, and a destructive one should never be the
- * most eye-catching thing on screen.
- *
+ * A secondary action is something you read, not something with a box round it,
+ * and a destructive one should never be the most eye-catching thing on screen.
  * At most one `primary` per screen, on the action that spends money or
  * completes a node.
+ *
+ * The hard 2px offset shadow is gone. It was the last piece of NES chrome in
+ * the foreground and it fought the glass everywhere it appeared; a filled
+ * button now says it is pressed by darkening, which is what the rest of the
+ * system already does.
  */
 type Tone = 'primary' | 'quiet' | 'link' | 'destroy'
 
-const TONES: Record<Tone, { face: string; text: string; press: string; lift: boolean }> = {
-  primary: { face: 'bg-gold px-4 py-3', text: 'text-void', press: 'bg-amber', lift: true },
-  quiet: { face: 'bg-ink/60 px-4 py-3', text: 'text-bone', press: 'bg-slate', lift: false },
-  link: { face: 'px-0 py-3', text: 'text-sky', press: 'opacity-60', lift: false },
-  destroy: { face: 'px-2 py-3', text: 'text-ember', press: 'opacity-60', lift: false },
-}
-
-/** Uppercase survives on button faces; links and destructive actions read as prose. */
-const SHOUTS: Record<Tone, boolean> = {
-  primary: true,
-  quiet: true,
-  link: false,
-  destroy: false,
+const TONES: Record<Tone, { face: string; text: TextTone; press: string; filled: boolean }> = {
+  primary: { face: 'rounded-md bg-gold px-5 py-3', text: 'void', press: 'bg-amber', filled: true },
+  quiet: {
+    face: 'rounded-md border border-bone/10 bg-ink/60 px-5 py-3',
+    text: 'bone',
+    press: 'bg-slate',
+    filled: true,
+  },
+  link: { face: 'py-2', text: 'sky', press: 'opacity-60', filled: false },
+  destroy: { face: 'py-2', text: 'ember', press: 'opacity-60', filled: false },
 }
 
 export interface PixelButtonProps extends Omit<PressableProps, 'children'> {
@@ -47,8 +45,16 @@ export function PixelButton({
 }: PixelButtonProps) {
   const [pressed, setPressed] = useState(false)
   const t = TONES[tone]
-  const shouts = SHOUTS[tone]
-  const offset = pressed && t.lift ? LIFT : 0
+
+  /*
+    A disabled filled button is a different surface, not a faded one. Dropping
+    gold to 40% over a lit sky reads as muddy rather than as unavailable — it
+    was legible on the old flat black and stopped being so the moment there was
+    a field behind it.
+  */
+  const face =
+    disabled && t.filled ? 'rounded-md border border-bone/10 bg-ink/40 px-5 py-3' : t.face
+  const textTone = disabled ? 'mist' : t.text
 
   return (
     <Pressable
@@ -56,27 +62,19 @@ export function PixelButton({
       disabled={disabled}
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
-      hitSlop={t.lift ? undefined : { top: 8, bottom: 8, left: 8, right: 8 }}
-      className={`relative ${disabled ? 'opacity-50' : ''} ${className}`}
+      hitSlop={t.filled ? undefined : { top: 8, bottom: 8, left: 8, right: 8 }}
+      className={className}
       {...rest}
     >
-      {/* Decorative only: without pointerEvents="none" this layer can swallow
-          touches meant for the button face. */}
-      {t.lift ? (
-        <View
-          className="absolute bg-void"
-          style={{ left: LIFT, top: LIFT, right: -LIFT, bottom: -LIFT }}
-          pointerEvents="none"
-        />
-      ) : null}
-
       <View
-        className={`${t.face} ${pressed ? t.press : ''}`}
-        style={{ transform: [{ translateX: offset }, { translateY: offset }] }}
+        className={`${face} ${pressed && !disabled ? t.press : ''} ${
+          disabled && !t.filled ? 'opacity-50' : ''
+        }`}
       >
         <PixelText
-          variant={shouts ? 'meta' : 'body'}
-          className={`${shouts ? 'text-center uppercase tracking-wide' : ''} ${t.text}`}
+          variant={t.filled ? 'heading' : 'action'}
+          tone={textTone}
+          className={t.filled ? 'text-center' : ''}
         >
           {label}
         </PixelText>

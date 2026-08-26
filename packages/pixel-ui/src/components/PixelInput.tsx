@@ -11,9 +11,11 @@ export interface PixelInputProps extends Omit<TextInputProps, 'className'> {
   /** Rendered inside the field, before the value. Use for a currency symbol. */
   prefix?: string
   /**
-   * Render the value in the display face. Use for any field holding a figure:
-   * Pixelify Sans draws `5` almost identically to `S`, so a typed "950" reads
-   * back as "9S0".
+   * Render the value as a figure: one weight up, with tabular numerals.
+   *
+   * This used to switch to the pixel face because Pixelify Sans drew `5` almost
+   * identically to `S`, so a typed "950" read back as "9S0". Inter has no such
+   * problem, so the switch is now about weight rather than about legibility.
    */
   numeric?: boolean
   className?: string
@@ -22,9 +24,9 @@ export interface PixelInputProps extends Omit<TextInputProps, 'className'> {
 /**
  * A text field.
  *
- * Focus is shown by the border changing colour rather than by a glow or an
- * animated underline, both of which read as modern. The 4px border and square
- * corners match every other surface.
+ * A filled, rounded well rather than an underline: it matches the panel it sits
+ * on, and it gives the placeholder somewhere to live. Focus is the edge going
+ * gold, which is the same signal a focal panel uses.
  */
 export function PixelInput({
   label,
@@ -38,17 +40,17 @@ export function PixelInput({
 }: PixelInputProps) {
   const [focused, setFocused] = useState(false)
 
-  const border = error ? 'border-ember' : focused ? 'border-gold' : 'border-steel'
+  const border = error ? 'border-ember' : focused ? 'border-gold' : 'border-bone/10'
 
   return (
     <View className={className}>
       {label ? (
-        <PixelText variant="meta" className="mb-2">
+        <PixelText variant="label" className="mb-2">
           {label}
         </PixelText>
       ) : null}
 
-      <View className={`flex-row items-center border-b-2 bg-ink/40 px-3 py-2 ${border}`}>
+      <View className={`flex-row items-center rounded-md border bg-ink/60 px-4 py-3 ${border}`}>
         {prefix ? (
           <PixelText variant="money" tone="mist" className="mr-2">
             {prefix}
@@ -56,7 +58,8 @@ export function PixelInput({
         ) : null}
 
         <TextInput
-          className={`flex-1 text-bone ${numeric ? 'font-display text-base' : 'font-body text-base leading-6'}`}
+          className={`flex-1 text-bone ${numeric ? 'font-semibold text-body' : 'font-body text-body'}`}
+          style={numeric ? { fontVariant: ['tabular-nums'] } : undefined}
           placeholderTextColor={COLORS.mist}
           selectionColor={COLORS.gold}
           onFocus={(event) => {

@@ -10,7 +10,7 @@ function Stat({ label, value, tone = 'bone' }: { label: string; value: string; t
   return (
     <View className="min-w-[45%] flex-1 border-4 border-steel bg-ink p-3">
       <PixelText variant="meta">{label}</PixelText>
-      <PixelText variant="figure" tone={tone} className="mt-2">
+      <PixelText variant="title" tone={tone} className="mt-2">
         {value}
       </PixelText>
     </View>
@@ -39,10 +39,10 @@ export default function PlayerScreen() {
       }}
     >
       <View className="flex-row items-end justify-between">
-        <PixelText variant="display">PLAYER</PixelText>
+        <PixelText variant="title">Player</PixelText>
         <View className="flex-row gap-2">
-          <PixelButton label="FRIENDS" tone="link" onPress={() => router.push('/friends')} />
-          <PixelButton label="BACK" tone="link" onPress={() => router.back()} />
+          <PixelButton label="Friends" tone="link" onPress={() => router.push('/friends')} />
+          <PixelButton label="Back" tone="link" onPress={() => router.back()} />
         </View>
       </View>
 
@@ -68,7 +68,7 @@ export default function PlayerScreen() {
         <>
           <PixelPanel tone="wash">
             <View className="flex-row items-baseline justify-between">
-              <PixelText variant="display" tone="gold">
+              <PixelText variant="title" tone="gold">
                 LV {level.level}
               </PixelText>
               <PixelText variant="body" tone="mist">
@@ -76,7 +76,7 @@ export default function PlayerScreen() {
               </PixelText>
             </View>
 
-            <PixelProgressBar value={level.fraction} tone="gold" segments={20} className="mt-3" />
+            <PixelProgressBar value={level.fraction} tone="gold" className="mt-3" />
 
             <PixelText variant="body" tone="mist" className="mt-2">
               {level.xpForNextLevel - level.xpIntoLevel} XP to level {level.level + 1}
@@ -84,14 +84,14 @@ export default function PlayerScreen() {
           </PixelPanel>
 
           <View className="flex-row flex-wrap gap-3">
-            <Stat label="GOLD SAVED" value={formatPence(stats.totalSaved)} tone="gold" />
+            <Stat label="Gold saved" value={formatPence(stats.totalSaved)} tone="gold" />
             <Stat
-              label="STREAK"
+              label="Streak"
               value={`${streak.current} MO`}
               tone={streak.atRisk ? 'ember' : 'sky'}
             />
-            <Stat label="SKILLS" value={String(stats.nodesCompleted)} />
-            <Stat label="GOALS HIT" value={String(stats.goalsCompleted)} />
+            <Stat label="Skills" value={String(stats.nodesCompleted)} />
+            <Stat label="Goals hit" value={String(stats.goalsCompleted)} />
           </View>
 
           {streak.atRisk && streak.current > 0 ? (
