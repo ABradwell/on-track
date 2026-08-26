@@ -41,9 +41,13 @@ export function PixelSelect<T extends string>({
         accessibilityRole="button"
         accessibilityState={{ selected }}
         onPress={() => onChange(option.value)}
-        className={`border-4 px-3 py-2 ${selected ? 'border-gold bg-slate' : 'border-steel bg-ink'}`}
+        className={`px-3 py-2 ${selected ? 'bg-gold' : 'bg-ink/50 active:bg-slate'}`}
       >
-        <PixelText variant="label" className={selected ? 'text-gold' : 'text-mist'}>
+        <PixelText
+          variant="meta"
+          tone={selected ? 'void' : 'mist'}
+          className="uppercase tracking-wide"
+        >
           {option.label}
         </PixelText>
       </Pressable>
@@ -53,17 +57,17 @@ export function PixelSelect<T extends string>({
   return (
     <View className={className}>
       {label ? (
-        <PixelText variant="label" className="mb-2">
+        <PixelText variant="meta" className="mb-2">
           {label}
         </PixelText>
       ) : null}
 
       {scroll ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} className="grow-0">
-          <View className="flex-row gap-2">{items}</View>
+          <View className="flex-row gap-1">{items}</View>
         </ScrollView>
       ) : (
-        <View className="flex-row flex-wrap gap-2">{items}</View>
+        <View className="flex-row flex-wrap gap-1">{items}</View>
       )}
     </View>
   )

@@ -9,8 +9,8 @@ import { usePlayer } from '@/features/player/usePlayer'
 function Stat({ label, value, tone = 'bone' }: { label: string; value: string; tone?: Tone }) {
   return (
     <View className="min-w-[45%] flex-1 border-4 border-steel bg-ink p-3">
-      <PixelText variant="label">{label}</PixelText>
-      <PixelText variant="stat" tone={tone} className="mt-2">
+      <PixelText variant="meta">{label}</PixelText>
+      <PixelText variant="figure" tone={tone} className="mt-2">
         {value}
       </PixelText>
     </View>
@@ -41,19 +41,19 @@ export default function PlayerScreen() {
       <View className="flex-row items-end justify-between">
         <PixelText variant="display">PLAYER</PixelText>
         <View className="flex-row gap-2">
-          <PixelButton label="FRIENDS" tone="ghost" onPress={() => router.push('/friends')} />
-          <PixelButton label="BACK" tone="ghost" onPress={() => router.back()} />
+          <PixelButton label="FRIENDS" tone="link" onPress={() => router.push('/friends')} />
+          <PixelButton label="BACK" tone="link" onPress={() => router.back()} />
         </View>
       </View>
 
       {isDemo ? (
-        <PixelText variant="body" tone="arcane">
+        <PixelText variant="body" tone="mist">
           Placeholder player. Sign in with Supabase configured to see your own.
         </PixelText>
       ) : null}
 
       {error ? (
-        <PixelPanel tone="slate" borderTone="ember">
+        <PixelPanel tone="wash">
           <PixelText variant="body" tone="ember">
             {error.message}
           </PixelText>
@@ -61,12 +61,12 @@ export default function PlayerScreen() {
       ) : null}
 
       {isLoading ? (
-        <PixelPanel tone="ink" raised={false}>
-          <PixelText variant="title">LOADING…</PixelText>
+        <PixelPanel tone="wash">
+          <PixelText variant="heading">LOADING…</PixelText>
         </PixelPanel>
       ) : (
         <>
-          <PixelPanel tone="slate">
+          <PixelPanel tone="wash">
             <View className="flex-row items-baseline justify-between">
               <PixelText variant="display" tone="gold">
                 LV {level.level}
@@ -78,7 +78,7 @@ export default function PlayerScreen() {
 
             <PixelProgressBar value={level.fraction} tone="gold" segments={20} className="mt-3" />
 
-            <PixelText variant="body" tone="steel" className="mt-2">
+            <PixelText variant="body" tone="mist" className="mt-2">
               {level.xpForNextLevel - level.xpIntoLevel} XP to level {level.level + 1}
             </PixelText>
           </PixelPanel>
@@ -95,7 +95,7 @@ export default function PlayerScreen() {
           </View>
 
           {streak.atRisk && streak.current > 0 ? (
-            <PixelPanel tone="slate" borderTone="amber">
+            <PixelPanel tone="wash">
               <PixelText variant="body" tone="amber">
                 Nothing logged this month yet. Your {streak.current} month streak is still alive
                 until the month ends.
@@ -105,8 +105,8 @@ export default function PlayerScreen() {
 
           <View className="gap-3">
             <View className="flex-row items-center justify-between">
-              <PixelText variant="title">ACHIEVEMENTS</PixelText>
-              <PixelText variant="label">
+              <PixelText variant="heading">Achievements</PixelText>
+              <PixelText variant="meta">
                 {unlockedSet.size}/{ACHIEVEMENTS.length}
               </PixelText>
             </View>
@@ -120,12 +120,12 @@ export default function PlayerScreen() {
                   className={`border-4 p-3 ${earned ? 'border-gold bg-slate' : 'border-steel bg-ink'}`}
                 >
                   <View className="flex-row items-center justify-between">
-                    <PixelText variant="title" className={earned ? 'text-gold' : 'text-steel'}>
+                    <PixelText variant="heading" className={earned ? 'text-gold' : 'text-steel'}>
                       {achievement.title}
                     </PixelText>
                     {earned ? (
-                      <PixelText variant="label" tone="gold">
-                        EARNED
+                      <PixelText variant="meta" tone="gold">
+                        Earned
                       </PixelText>
                     ) : null}
                   </View>

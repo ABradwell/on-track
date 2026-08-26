@@ -77,9 +77,9 @@ export default function FriendsScreen() {
       >
         <View className="flex-row items-end justify-between">
           <PixelText variant="display">FRIENDS</PixelText>
-          <PixelButton label="BACK" tone="ghost" onPress={() => router.back()} />
+          <PixelButton label="BACK" tone="link" onPress={() => router.back()} />
         </View>
-        <PixelText variant="body" tone="arcane">
+        <PixelText variant="body" tone="mist">
           Following needs Supabase configured and both of you signed in. See docs/setup.md.
         </PixelText>
       </ScrollView>
@@ -104,18 +104,18 @@ export default function FriendsScreen() {
     >
       <View className="flex-row items-end justify-between">
         <PixelText variant="display">FRIENDS</PixelText>
-        <PixelButton label="BACK" tone="ghost" onPress={() => router.back()} />
+        <PixelButton label="BACK" tone="link" onPress={() => router.back()} />
       </View>
 
-      <PixelPanel tone="ink" raised={false}>
-        <PixelText variant="body" tone="steel">
+      <PixelPanel tone="wash">
+        <PixelText variant="body" tone="mist">
           Friends see your skills and level. They never see your income, outgoings, goal costs or
           contribution amounts.
         </PixelText>
       </PixelPanel>
 
       {error ? (
-        <PixelPanel tone="slate" borderTone="ember">
+        <PixelPanel tone="wash">
           <PixelText variant="body" tone="ember">
             {error.message}
           </PixelText>
@@ -124,13 +124,13 @@ export default function FriendsScreen() {
 
       {pendingRequests.length > 0 ? (
         <View className="gap-3">
-          <PixelText variant="title" tone="gold">
-            REQUESTS
+          <PixelText variant="heading" tone="gold">
+            Requests
           </PixelText>
           {pendingRequests.map((edge) => (
-            <PixelPanel key={edge.profile.id} tone="slate">
-              <PixelText variant="title">{edge.profile.displayName}</PixelText>
-              <PixelText variant="body" tone="steel" className="mt-1">
+            <PixelPanel key={edge.profile.id} tone="wash">
+              <PixelText variant="heading">{edge.profile.displayName}</PixelText>
+              <PixelText variant="body" tone="mist" className="mt-1">
                 wants to follow your progress
               </PixelText>
               <View className="mt-3 flex-row gap-2">
@@ -142,7 +142,7 @@ export default function FriendsScreen() {
                 />
                 <PixelButton
                   label="DECLINE"
-                  tone="danger"
+                  tone="destroy"
                   disabled={remove.isPending}
                   onPress={() =>
                     myId && remove.mutate({ followerId: edge.profile.id, followeeId: myId })
@@ -155,7 +155,7 @@ export default function FriendsScreen() {
       ) : null}
 
       <PixelPanel>
-        <PixelText variant="title">FIND SOMEONE</PixelText>
+        <PixelText variant="heading">Find someone</PixelText>
         <PixelInput
           value={term}
           onChangeText={setTerm}
@@ -166,11 +166,11 @@ export default function FriendsScreen() {
 
         {term.trim().length >= 2 ? (
           isSearching ? (
-            <PixelText variant="body" tone="steel" className="mt-3">
+            <PixelText variant="body" tone="mist" className="mt-3">
               Searching…
             </PixelText>
           ) : results.length === 0 ? (
-            <PixelText variant="body" tone="steel" className="mt-3">
+            <PixelText variant="body" tone="mist" className="mt-3">
               Nobody by that name.
             </PixelText>
           ) : (
@@ -181,7 +181,7 @@ export default function FriendsScreen() {
                 </PixelText>
                 <PixelButton
                   label={followingIds.has(profile.id) ? 'ASKED' : 'FOLLOW'}
-                  tone={followingIds.has(profile.id) ? 'ghost' : 'primary'}
+                  tone={followingIds.has(profile.id) ? 'link' : 'primary'}
                   disabled={followingIds.has(profile.id) || request.isPending}
                   onPress={() => request.mutate(profile.id)}
                 />
@@ -192,14 +192,14 @@ export default function FriendsScreen() {
       </PixelPanel>
 
       <View className="mt-12 gap-3">
-        <PixelText variant="title">FOLLOWING</PixelText>
+        <PixelText variant="heading">Following</PixelText>
 
         {isLoading ? (
-          <PixelPanel tone="ink" raised={false}>
+          <PixelPanel tone="wash">
             <PixelText variant="body">Loading…</PixelText>
           </PixelPanel>
         ) : following.length === 0 ? (
-          <PixelPanel tone="ink" raised={false}>
+          <PixelPanel tone="wash">
             <PixelText variant="body">
               Nobody yet. Search above to send a request; they see nothing until they accept.
             </PixelText>
@@ -212,10 +212,10 @@ export default function FriendsScreen() {
             return (
               <PixelPanel key={edge.profile.id}>
                 <View className="flex-row items-center justify-between">
-                  <PixelText variant="title" className="flex-1 pr-2">
+                  <PixelText variant="heading" className="flex-1 pr-2">
                     {edge.profile.displayName}
                   </PixelText>
-                  <PixelText variant="label" tone={edge.status === 'accepted' ? 'gold' : 'steel'}>
+                  <PixelText variant="meta" tone={edge.status === 'accepted' ? 'gold' : 'mist'}>
                     {edge.status === 'accepted' ? `LV ${level?.level ?? 1}` : 'PENDING'}
                   </PixelText>
                 </View>
@@ -223,19 +223,19 @@ export default function FriendsScreen() {
                 {stat && level ? (
                   <>
                     <PixelProgressBar value={level.fraction} tone="gold" className="mt-3" />
-                    <PixelText variant="body" tone="steel" className="mt-2">
+                    <PixelText variant="body" tone="mist" className="mt-2">
                       {stat.nodesCompleted} skills · {stat.treesCompleted} trees finished
                     </PixelText>
                   </>
                 ) : (
-                  <PixelText variant="body" tone="steel" className="mt-2">
+                  <PixelText variant="body" tone="mist" className="mt-2">
                     Waiting for them to accept.
                   </PixelText>
                 )}
 
                 <PixelButton
                   label={edge.status === 'accepted' ? 'UNFOLLOW' : 'WITHDRAW'}
-                  tone="ghost"
+                  tone="link"
                   className="mt-3"
                   disabled={remove.isPending}
                   onPress={() =>
@@ -249,24 +249,24 @@ export default function FriendsScreen() {
       </View>
 
       <View className="mt-12 gap-3">
-        <PixelText variant="title">ACTIVITY</PixelText>
+        <PixelText variant="heading">Activity</PixelText>
 
         {events.length === 0 ? (
-          <PixelPanel tone="ink" raised={false}>
+          <PixelPanel tone="wash">
             <PixelText variant="body">
               Nothing yet. Finishing a skill or hitting a goal shows up here.
             </PixelText>
           </PixelPanel>
         ) : (
           events.map((event) => (
-            <PixelPanel key={event.id} tone="ink" raised={false}>
+            <PixelPanel key={event.id} tone="wash">
               <PixelText variant="body" tone="bone">
                 <PixelText variant="body" tone="gold">
                   {names.get(event.userId) ?? 'Someone'}
                 </PixelText>{' '}
                 {describe(event.kind, event.payload)}
               </PixelText>
-              <PixelText variant="label" className="mt-1">
+              <PixelText variant="meta" className="mt-1">
                 {relative(event.createdAt)}
               </PixelText>
             </PixelPanel>

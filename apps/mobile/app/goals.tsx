@@ -67,7 +67,7 @@ function GoalRow({ goal }: { goal: Goal }) {
   return (
     <PixelPanel>
       <View className="flex-row items-start justify-between">
-        <PixelText variant="title" className="flex-1 pr-2">
+        <PixelText variant="heading" className="flex-1 pr-2">
           {goal.name}
         </PixelText>
         <PixelText variant="money" tone="gold">
@@ -77,7 +77,7 @@ function GoalRow({ goal }: { goal: Goal }) {
 
       <PixelProgressBar value={progress} tone={progress >= 1 ? 'jade' : 'gold'} className="mt-3" />
 
-      <PixelText variant="body" tone="steel" className="mt-2">
+      <PixelText variant="body" tone="mist" className="mt-2">
         {remaining === 0 ? 'Fully funded' : `${formatPence(remaining)} to go`}
         {goal.targetDate ? ` · due ${formatMonthKey(goal.targetDate)}` : ''}
       </PixelText>
@@ -101,7 +101,7 @@ function GoalRow({ goal }: { goal: Goal }) {
 
       <PixelButton
         label="ARCHIVE"
-        tone="ghost"
+        tone="link"
         className="mt-3"
         disabled={isDemo || archive.isPending}
         onPress={() => archive.mutate(goal.id)}
@@ -164,11 +164,11 @@ export default function GoalsScreen() {
     >
       <View className="flex-row items-end justify-between">
         <PixelText variant="display">GOALS</PixelText>
-        <PixelButton label="BACK" tone="ghost" onPress={() => router.back()} />
+        <PixelButton label="BACK" tone="link" onPress={() => router.back()} />
       </View>
 
       <PixelPanel>
-        <PixelText variant="title">NEW GOAL</PixelText>
+        <PixelText variant="heading">New goal</PixelText>
 
         <PixelInput
           label="WHAT ARE YOU SAVING FOR"
@@ -204,7 +204,7 @@ export default function GoalsScreen() {
           scroll
           className="mt-4"
         />
-        <PixelText variant="body" tone="steel" className="mt-2">
+        <PixelText variant="body" tone="mist" className="mt-2">
           A deadline reserves what this needs each month before anything else is funded. Without
           one, priority decides its share.
         </PixelText>
@@ -218,7 +218,7 @@ export default function GoalsScreen() {
       </PixelPanel>
 
       {create.error ? (
-        <PixelPanel tone="slate" borderTone="ember">
+        <PixelPanel tone="wash">
           <PixelText variant="body" tone="ember">
             {create.error.message}
           </PixelText>
@@ -226,7 +226,7 @@ export default function GoalsScreen() {
       ) : null}
 
       {goals.length === 0 ? (
-        <PixelPanel tone="ink" raised={false}>
+        <PixelPanel tone="wash">
           <PixelText variant="body">Nothing yet. Add a goal and it will get a date.</PixelText>
         </PixelPanel>
       ) : (

@@ -1,24 +1,36 @@
 import { useState } from 'react'
 import { Pressable, View, type PressableProps } from 'react-native'
 
+import { LIFT } from '../tokens'
 import { PixelText } from './PixelText'
 
-type Tone = 'primary' | 'ghost' | 'danger'
+/**
+ * Four tones, and only one of them is a rectangle.
+ *
+ * Every screen header previously carried two framed buttons that out-weighed
+ * the title beside them. A secondary action is something you read, not
+ * something with a box round it, and a destructive one should never be the
+ * most eye-catching thing on screen.
+ *
+ * At most one `primary` per screen, on the action that spends money or
+ * completes a node.
+ */
+type Tone = 'primary' | 'quiet' | 'link' | 'destroy'
 
-const TONES: Record<Tone, { face: string; text: string }> = {
-  primary: { face: 'bg-gold border-amber', text: 'text-void' },
-  ghost: { face: '', text: 'text-mist' },
-  danger: { face: 'bg-ember border-rust', text: 'text-bone' },
+const TONES: Record<Tone, { face: string; text: string; press: string; lift: boolean }> = {
+  primary: { face: 'bg-gold px-4 py-3', text: 'text-void', press: 'bg-amber', lift: true },
+  quiet: { face: 'bg-ink/60 px-4 py-3', text: 'text-bone', press: 'bg-slate', lift: false },
+  link: { face: 'px-0 py-3', text: 'text-sky', press: 'opacity-60', lift: false },
+  destroy: { face: 'px-2 py-3', text: 'text-ember', press: 'opacity-60', lift: false },
 }
 
-/**
- * Ghost buttons are borderless.
- *
- * Every screen header carried two framed rectangles that out-weighed the title
- * beside them. A secondary action is a thing you can read, not a thing with a
- * box round it.
- */
-const BORDERLESS: Record<Tone, boolean> = { primary: false, ghost: true, danger: false }
+/** Uppercase survives on button faces; links and destructive actions read as prose. */
+const SHOUTS: Record<Tone, boolean> = {
+  primary: true,
+  quiet: true,
+  link: false,
+  destroy: false,
+}
 
 export interface PixelButtonProps extends Omit<PressableProps, 'children'> {
   label: string
@@ -26,12 +38,6 @@ export interface PixelButtonProps extends Omit<PressableProps, 'children'> {
   className?: string
 }
 
-/**
- * A bevelled button that physically depresses.
- *
- * On press the face shifts down into its shadow rather than fading or scaling.
- * That 2px translation is doing most of the work of making taps feel physical.
- */
 export function PixelButton({
   label,
   tone = 'primary',
@@ -40,9 +46,9 @@ export function PixelButton({
   ...rest
 }: PixelButtonProps) {
   const [pressed, setPressed] = useState(false)
-  const palette = TONES[tone]
-  const borderless = BORDERLESS[tone]
-  const offset = pressed && !borderless ? 2 : 0
+  const t = TONES[tone]
+  const shouts = SHOUTS[tone]
+  const offset = pressed && t.lift ? LIFT : 0
 
   return (
     <Pressable
@@ -50,27 +56,28 @@ export function PixelButton({
       disabled={disabled}
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
+      hitSlop={t.lift ? undefined : { top: 8, bottom: 8, left: 8, right: 8 }}
       className={`relative ${disabled ? 'opacity-50' : ''} ${className}`}
       {...rest}
     >
       {/* Decorative only: without pointerEvents="none" this layer can swallow
           touches meant for the button face. */}
-      {borderless ? null : (
+      {t.lift ? (
         <View
           className="absolute bg-void"
-          style={{ left: 4, top: 4, right: -4, bottom: -4 }}
+          style={{ left: LIFT, top: LIFT, right: -LIFT, bottom: -LIFT }}
           pointerEvents="none"
         />
-      )}
+      ) : null}
+
       <View
-        className={
-          borderless
-            ? `px-2 py-3 ${pressed ? 'opacity-60' : ''}`
-            : `border-4 px-4 py-3 ${palette.face}`
-        }
+        className={`${t.face} ${pressed ? t.press : ''}`}
         style={{ transform: [{ translateX: offset }, { translateY: offset }] }}
       >
-        <PixelText variant="title" className={`text-center ${palette.text}`}>
+        <PixelText
+          variant={shouts ? 'meta' : 'body'}
+          className={`${shouts ? 'text-center uppercase tracking-wide' : ''} ${t.text}`}
+        >
           {label}
         </PixelText>
       </View>

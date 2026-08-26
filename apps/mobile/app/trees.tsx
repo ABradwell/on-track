@@ -19,14 +19,14 @@ function TemplateCard({ template }: { template: TreeBlueprint }) {
 
   return (
     <PixelPanel>
-      <PixelText variant="title">{template.title}</PixelText>
+      <PixelText variant="heading">{template.title}</PixelText>
       {template.description ? (
         <PixelText variant="body" tone="bone" className="mt-2">
           {template.description}
         </PixelText>
       ) : null}
 
-      <PixelText variant="label" className="mt-3">
+      <PixelText variant="meta" className="mt-3">
         {template.nodes.length} SKILLS · {webbed} CONVERGE
       </PixelText>
 
@@ -71,12 +71,12 @@ export default function TreesScreen() {
     >
       <View className="flex-row items-end justify-between">
         <PixelText variant="display">TREES</PixelText>
-        <PixelButton label="BACK" tone="ghost" onPress={() => router.back()} />
+        <PixelButton label="BACK" tone="link" onPress={() => router.back()} />
       </View>
 
       {isDemo ? (
         <View>
-          <PixelText variant="body" tone="arcane">
+          <PixelText variant="body" tone="mist">
             Placeholder mode. You can explore the seeded tree, but saving needs Supabase.
           </PixelText>
           <PixelButton
@@ -88,7 +88,7 @@ export default function TreesScreen() {
       ) : null}
 
       {error ? (
-        <PixelPanel tone="slate" borderTone="ember">
+        <PixelPanel tone="wash">
           <PixelText variant="body" tone="ember">
             {error.message}
           </PixelText>
@@ -97,14 +97,14 @@ export default function TreesScreen() {
 
       {!isDemo ? (
         <View className="gap-3">
-          <PixelText variant="title">YOURS</PixelText>
+          <PixelText variant="heading">Yours</PixelText>
 
           {isLoading ? (
-            <PixelPanel tone="ink" raised={false}>
+            <PixelPanel tone="wash">
               <PixelText variant="body">Loading…</PixelText>
             </PixelPanel>
           ) : trees.length === 0 ? (
-            <PixelPanel tone="ink" raised={false}>
+            <PixelPanel tone="wash">
               <PixelText variant="body">
                 No trees yet. Start from a template below, or build one from scratch.
               </PixelText>
@@ -112,7 +112,7 @@ export default function TreesScreen() {
           ) : (
             trees.map((tree) => (
               <PixelPanel key={tree.id}>
-                <PixelText variant="title">{tree.title}</PixelText>
+                <PixelText variant="heading">{tree.title}</PixelText>
                 {tree.description ? (
                   <PixelText variant="body" tone="bone" className="mt-1">
                     {tree.description}
@@ -127,7 +127,7 @@ export default function TreesScreen() {
                   />
                   <PixelButton
                     label="FORK"
-                    tone="ghost"
+                    tone="link"
                     disabled={fork.isPending}
                     onPress={() =>
                       fork.mutate(
@@ -138,7 +138,7 @@ export default function TreesScreen() {
                   />
                   <PixelButton
                     label="DELETE"
-                    tone="danger"
+                    tone="destroy"
                     disabled={remove.isPending}
                     onPress={() => remove.mutate(tree.id)}
                   />
@@ -148,7 +148,7 @@ export default function TreesScreen() {
           )}
 
           {(fork.error ?? remove.error) ? (
-            <PixelPanel tone="slate" borderTone="ember">
+            <PixelPanel tone="wash">
               <PixelText variant="body" tone="ember">
                 {(fork.error ?? remove.error)?.message}
               </PixelText>
@@ -158,8 +158,8 @@ export default function TreesScreen() {
       ) : null}
 
       <View className="mt-12 gap-3">
-        <PixelText variant="title">TEMPLATES</PixelText>
-        <PixelText variant="body" tone="steel">
+        <PixelText variant="heading">Templates</PixelText>
+        <PixelText variant="body" tone="mist">
           A copy becomes yours to edit. Progress is tracked per person, so you and your partner can
           work the same tree at your own pace.
         </PixelText>

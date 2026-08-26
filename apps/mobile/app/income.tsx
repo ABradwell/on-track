@@ -96,11 +96,11 @@ export default function IncomeScreen() {
     >
       <View className="flex-row items-end justify-between">
         <PixelText variant="display">INCOME</PixelText>
-        <PixelButton label="BACK" tone="ghost" onPress={() => router.back()} />
+        <PixelButton label="BACK" tone="link" onPress={() => router.back()} />
       </View>
 
       {isDemo ? (
-        <PixelText variant="body" tone="arcane">
+        <PixelText variant="body" tone="mist">
           Placeholder mode. Sign in with Supabase configured to save changes.
         </PixelText>
       ) : null}
@@ -136,7 +136,7 @@ export default function IncomeScreen() {
           onChange={setScheme}
           className="mt-4"
         />
-        <PixelText variant="body" tone="steel" className="mt-2">
+        <PixelText variant="body" tone="mist" className="mt-2">
           {scheme === 'salary_sacrifice'
             ? 'Given up before payment, so it reduces both income tax and National Insurance.'
             : scheme === 'net_pay'
@@ -163,23 +163,23 @@ export default function IncomeScreen() {
           options={REGIONS}
           onChange={setRegion}
         />
-        <PixelText variant="body" tone="steel" className="mt-2">
+        <PixelText variant="body" tone="mist" className="mt-2">
           Scotland sets its own income tax bands. National Insurance and student loans are the same
           across the UK.
         </PixelText>
       </PixelPanel>
 
       {grossPence !== null ? (
-        <PixelPanel tone="slate">
-          <PixelText variant="label">SALARY ENTERED</PixelText>
-          <PixelText variant="stat" className="mt-1">
+        <PixelPanel tone="wash">
+          <PixelText variant="meta">Salary entered</PixelText>
+          <PixelText variant="figure" className="mt-1">
             {formatPence(grossPence)}
           </PixelText>
         </PixelPanel>
       ) : null}
 
       {save.error ? (
-        <PixelPanel tone="slate" borderTone="ember">
+        <PixelPanel tone="wash">
           <PixelText variant="body" tone="ember">
             {save.error.message}
           </PixelText>

@@ -24,7 +24,7 @@ const FILLED: Record<NonNullable<PixelProgressBarProps['tone']>, string> = {
  */
 export function PixelProgressBar({
   value,
-  segments = 10,
+  segments = 12,
   tone = 'gold',
   className = '',
 }: PixelProgressBarProps) {
@@ -32,11 +32,11 @@ export function PixelProgressBar({
   const lit = Math.round(clamped * segments)
 
   return (
-    <View className={`flex-row border-2 border-steel bg-void p-px ${className}`}>
+    <View className={`flex-row ${className}`}>
       {Array.from({ length: segments }, (_, i) => (
         <View
           key={i}
-          className={`h-3 flex-1 ${i < lit ? FILLED[tone] : 'bg-ink'}`}
+          className={`h-2 flex-1 ${i < lit ? FILLED[tone] : 'bg-steel/25'}`}
           style={{ marginRight: i === segments - 1 ? 0 : 1 }}
         />
       ))}

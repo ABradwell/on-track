@@ -45,17 +45,17 @@ function NodeEditor({
   return (
     <PixelPanel>
       <View className="flex-row items-center justify-between">
-        <PixelText variant="title" className="flex-1 pr-2">
+        <PixelText variant="heading" className="flex-1 pr-2">
           {node.title}
         </PixelText>
         <PixelButton
           label={expanded ? 'CLOSE' : 'EDIT'}
-          tone="ghost"
+          tone="link"
           onPress={() => setExpanded((open) => !open)}
         />
       </View>
 
-      <PixelText variant="body" tone="steel" className="mt-1">
+      <PixelText variant="body" tone="mist" className="mt-1">
         {node.xpValue} XP
         {prerequisites.length > 0
           ? ` · needs ${prerequisites.map((p) => p.title).join(', ')}`
@@ -86,7 +86,7 @@ function NodeEditor({
 
           {prerequisites.length > 0 ? (
             <View className="mt-5">
-              <PixelText variant="label">PREREQUISITES</PixelText>
+              <PixelText variant="meta">Prerequisites</PixelText>
               {prerequisites.map((prerequisite) => (
                 <View key={prerequisite.id} className="mt-2 flex-row items-center justify-between">
                   <PixelText variant="body" tone="bone" className="flex-1 pr-2">
@@ -94,7 +94,7 @@ function NodeEditor({
                   </PixelText>
                   <PixelButton
                     label="UNLINK"
-                    tone="ghost"
+                    tone="link"
                     disabled={unlink.isPending}
                     onPress={() => unlink.mutate({ from: prerequisite.id, to: node.id })}
                   />
@@ -115,7 +115,7 @@ function NodeEditor({
                 onChange={(fromId) => link.mutate({ from: fromId, to: node.id })}
                 scroll
               />
-              <PixelText variant="body" tone="steel" className="mt-2">
+              <PixelText variant="body" tone="mist" className="mt-2">
                 A skill can need several. All of them must be complete before it unlocks.
               </PixelText>
             </View>
@@ -123,7 +123,7 @@ function NodeEditor({
 
           <PixelButton
             label={remove.isPending ? 'DELETING…' : 'DELETE SKILL'}
-            tone="danger"
+            tone="destroy"
             className="mt-5"
             disabled={remove.isPending}
             onPress={() => remove.mutate(node.id)}
@@ -189,15 +189,15 @@ export default function EditTreeScreen() {
       <View className="flex-row items-end justify-between">
         <View>
           <PixelText variant="display">EDIT</PixelText>
-          <PixelText variant="label" className="mt-1">
+          <PixelText variant="meta" className="mt-1">
             {nodes.length} skills
           </PixelText>
         </View>
-        <PixelButton label="DONE" tone="ghost" onPress={() => router.back()} />
+        <PixelButton label="DONE" tone="link" onPress={() => router.back()} />
       </View>
 
       {error ? (
-        <PixelPanel tone="slate" borderTone="ember">
+        <PixelPanel tone="wash">
           <PixelText variant="body" tone="ember">
             {error.message}
           </PixelText>
@@ -205,7 +205,7 @@ export default function EditTreeScreen() {
       ) : null}
 
       <PixelPanel>
-        <PixelText variant="title">ADD A SKILL</PixelText>
+        <PixelText variant="heading">Add a skill</PixelText>
 
         <PixelInput
           label="NAME"
@@ -222,7 +222,7 @@ export default function EditTreeScreen() {
           numeric
           className="mt-4"
         />
-        <PixelText variant="body" tone="steel" className="mt-2">
+        <PixelText variant="body" tone="mist" className="mt-2">
           Weight harder skills higher. Tree progress is measured in XP, not in how many boxes are
           ticked.
         </PixelText>
@@ -252,7 +252,7 @@ export default function EditTreeScreen() {
       </PixelPanel>
 
       {isLoading ? (
-        <PixelPanel tone="ink" raised={false}>
+        <PixelPanel tone="wash">
           <PixelText variant="body">Loading…</PixelText>
         </PixelPanel>
       ) : (

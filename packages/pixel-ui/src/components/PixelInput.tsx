@@ -43,21 +43,21 @@ export function PixelInput({
   return (
     <View className={className}>
       {label ? (
-        <PixelText variant="label" className="mb-2">
+        <PixelText variant="meta" className="mb-2">
           {label}
         </PixelText>
       ) : null}
 
-      <View className={`flex-row items-center border-4 bg-void px-3 py-1 ${border}`}>
+      <View className={`flex-row items-center border-b-2 bg-ink/40 px-3 py-2 ${border}`}>
         {prefix ? (
-          <PixelText variant="body" className="mr-1 text-steel">
+          <PixelText variant="money" tone="mist" className="mr-2">
             {prefix}
           </PixelText>
         ) : null}
 
         <TextInput
-          className={`flex-1 text-bone ${numeric ? 'font-display text-xs' : 'font-body text-base'}`}
-          placeholderTextColor={COLORS.steel}
+          className={`flex-1 text-bone ${numeric ? 'font-display text-base' : 'font-body text-base leading-6'}`}
+          placeholderTextColor={COLORS.mist}
           selectionColor={COLORS.gold}
           onFocus={(event) => {
             setFocused(true)
@@ -72,7 +72,7 @@ export function PixelInput({
       </View>
 
       {error ? (
-        <PixelText variant="body" className="mt-1 text-ember">
+        <PixelText variant="meta" tone="ember" className="mt-2">
           {error}
         </PixelText>
       ) : null}

@@ -68,21 +68,21 @@ export default function ExpensesScreen() {
     >
       <View className="flex-row items-end justify-between">
         <PixelText variant="display">OUTGOINGS</PixelText>
-        <PixelButton label="BACK" tone="ghost" onPress={() => router.back()} />
+        <PixelButton label="BACK" tone="link" onPress={() => router.back()} />
       </View>
 
-      <PixelPanel tone="slate">
-        <PixelText variant="label">TOTAL PER MONTH</PixelText>
-        <PixelText variant="stat" className="mt-1 text-xl">
+      <PixelPanel tone="wash">
+        <PixelText variant="meta">Total per month</PixelText>
+        <PixelText variant="figure" className="mt-1 text-xl">
           {formatPence(monthlyTotal)}
         </PixelText>
-        <PixelText variant="body" tone="steel" className="mt-1">
+        <PixelText variant="body" tone="mist" className="mt-1">
           Weekly costs are spread across the full year, not counted as four weeks a month.
         </PixelText>
       </PixelPanel>
 
       <PixelPanel>
-        <PixelText variant="title">ADD AN OUTGOING</PixelText>
+        <PixelText variant="heading">Add an outgoing</PixelText>
 
         <PixelInput
           label="WHAT IS IT"
@@ -111,7 +111,7 @@ export default function ExpensesScreen() {
         />
 
         {amountPence !== null && frequency !== 'monthly' ? (
-          <PixelText variant="body" tone="steel" className="mt-3">
+          <PixelText variant="body" tone="mist" className="mt-3">
             That is {formatPence(toMonthly(amountPence, frequency))} a month.
           </PixelText>
         ) : null}
@@ -125,7 +125,7 @@ export default function ExpensesScreen() {
       </PixelPanel>
 
       {(create.error ?? remove.error) ? (
-        <PixelPanel tone="slate" borderTone="ember">
+        <PixelPanel tone="wash">
           <PixelText variant="body" tone="ember">
             {(create.error ?? remove.error)?.message}
           </PixelText>
@@ -133,10 +133,10 @@ export default function ExpensesScreen() {
       ) : null}
 
       <View className="mt-12 gap-3">
-        <PixelText variant="title">CURRENT</PixelText>
+        <PixelText variant="heading">Current</PixelText>
 
         {expenses.length === 0 ? (
-          <PixelPanel tone="ink" raised={false}>
+          <PixelPanel tone="wash">
             <PixelText variant="body">
               Nothing recorded. Without outgoings the whole take-home counts as surplus, which will
               overstate what you can save.
@@ -147,20 +147,20 @@ export default function ExpensesScreen() {
             <PixelPanel key={expense.id}>
               <View className="flex-row items-center justify-between">
                 <View className="flex-1 pr-3">
-                  <PixelText variant="title">{expense.label}</PixelText>
+                  <PixelText variant="heading">{expense.label}</PixelText>
                   <PixelText variant="money" tone="gold" className="mt-2">
                     {formatPence(expense.amount)}
                     {expense.frequency === 'monthly'
                       ? ''
                       : ` = ${formatPence(toMonthly(expense.amount, expense.frequency))}/mo`}
                   </PixelText>
-                  <PixelText variant="label" className="mt-1">
+                  <PixelText variant="meta" className="mt-1">
                     {expense.frequency}
                   </PixelText>
                 </View>
                 <PixelButton
                   label="REMOVE"
-                  tone="danger"
+                  tone="destroy"
                   disabled={isDemo || remove.isPending}
                   onPress={() => remove.mutate(expense.id)}
                 />

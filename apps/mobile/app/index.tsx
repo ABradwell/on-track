@@ -11,11 +11,27 @@ import { usePlan } from '@/features/plan/usePlan'
  * Pixelify Sans draws `5` almost identically to `S` at body size, which turns
  * "£350" into "£3S0" on a figure someone is deciding against.
  */
-function Row({ label, value, tone = 'mist' }: { label: string; value: string; tone?: Tone }) {
+function Row({
+  label,
+  value,
+  tone = 'mist',
+  strong = false,
+}: {
+  label: string
+  value: string
+  tone?: Tone
+  /** The one value in the group that the rest add up to. */
+  strong?: boolean
+}) {
   return (
     <View className="flex-row items-center justify-between py-1">
       <PixelText variant="body">{label}</PixelText>
-      <PixelText variant="money" tone={tone}>
+      {/*
+        Deductions sit at the inline size. At the full money size they became
+        the loudest thing in the panel, out-weighing both their own labels and
+        the net figure they sum to. Still Press Start 2P, so still unambiguous.
+      */}
+      <PixelText variant={strong ? 'money' : 'moneyInline'} tone={tone}>
         {value}
       </PixelText>
     </View>
@@ -43,13 +59,13 @@ function Screen({ children }: { children: React.ReactNode }) {
       <View className="flex-row items-end justify-between">
         <View>
           <PixelText variant="display">ON-TRACK</PixelText>
-          <PixelText variant="label" className="mt-1">
+          <PixelText variant="meta" className="mt-1">
             Your route forward
           </PixelText>
         </View>
         <View className="flex-row gap-2">
-          <PixelButton label="ME" tone="ghost" onPress={() => router.push('/player')} />
-          <PixelButton label="TREES" tone="ghost" onPress={() => router.push('/trees')} />
+          <PixelButton label="ME" tone="link" onPress={() => router.push('/player')} />
+          <PixelButton label="TREES" tone="link" onPress={() => router.push('/trees')} />
         </View>
       </View>
 
@@ -72,7 +88,7 @@ function GoalCard({
   return (
     <PixelPanel>
       <View className="flex-row items-start justify-between">
-        <PixelText variant="title" className="flex-1 pr-2">
+        <PixelText variant="heading" className="flex-1 pr-2">
           {goal.name}
         </PixelText>
         <PixelText variant="money" tone="gold">
@@ -86,7 +102,7 @@ function GoalCard({
         <Row
           label="This month"
           value={allocation !== undefined ? formatPence(allocation) : 'Nothing yet'}
-          tone={allocation !== undefined ? 'sky' : 'steel'}
+          tone={allocation !== undefined ? 'sky' : 'mist'}
         />
         <Row
           label="Lands"
@@ -107,8 +123,8 @@ export default function PlanScreen() {
   if (isLoading) {
     return (
       <Screen>
-        <PixelPanel tone="ink" raised={false}>
-          <PixelText variant="title">LOADING…</PixelText>
+        <PixelPanel tone="wash">
+          <PixelText variant="heading">LOADING…</PixelText>
         </PixelPanel>
       </Screen>
     )
@@ -117,9 +133,9 @@ export default function PlanScreen() {
   if (error) {
     return (
       <Screen>
-        <PixelPanel tone="slate" borderTone="ember">
-          <PixelText variant="title" tone="ember">
-            COULD NOT LOAD
+        <PixelPanel tone="wash">
+          <PixelText variant="heading" tone="ember">
+            Could not load
           </PixelText>
           <PixelText variant="body" className="mt-2">
             {error.message}
@@ -133,7 +149,7 @@ export default function PlanScreen() {
     return (
       <Screen>
         <PixelPanel>
-          <PixelText variant="title">NO INCOME YET</PixelText>
+          <PixelText variant="heading">No income yet</PixelText>
           <PixelText variant="body" className="mt-2">
             Add your salary and outgoings and this screen will work out which goal to fund first,
             and when each one lands.
@@ -153,15 +169,15 @@ export default function PlanScreen() {
           keep their meaning as single lines at the point where each one
           actually applies. */}
       {isDemo ? (
-        <PixelText variant="body" tone="arcane" className="mt-2">
+        <PixelText variant="body" tone="mist" className="mt-2">
           Placeholder data — Supabase is not configured, so none of this is yours.
         </PixelText>
       ) : null}
 
       <PixelPanel className="mt-12">
         <View className="flex-row items-center justify-between">
-          <PixelText variant="title">TAKE-HOME</PixelText>
-          <PixelButton label="EDIT" tone="ghost" onPress={() => router.push('/income')} />
+          <PixelText variant="heading">Take-home</PixelText>
+          <PixelButton label="EDIT" tone="link" onPress={() => router.push('/income')} />
         </View>
 
         <View className="mt-3">
@@ -180,7 +196,7 @@ export default function PlanScreen() {
         </View>
 
         <View className="mt-3 border-t-2 border-steel pt-3">
-          <Row label="Net monthly" value={formatPence(netPay.netMonthly)} tone="gold" />
+          <Row label="Net monthly" value={formatPence(netPay.netMonthly)} tone="gold" strong />
         </View>
 
         {/* The caveat sits under the figure it qualifies, where it is read,
@@ -194,9 +210,9 @@ export default function PlanScreen() {
       </PixelPanel>
 
       <PixelPanel>
-        <PixelText variant="title">MONTHLY SURPLUS</PixelText>
+        <PixelText variant="heading">Monthly surplus</PixelText>
         <PixelText
-          variant="stat"
+          variant="figure"
           tone={monthlySurplus < 0 ? 'ember' : 'gold'}
           className="mt-2 text-2xl"
         >
@@ -205,22 +221,23 @@ export default function PlanScreen() {
         {/* Nested so the figure gets the legible face while the sentence
             around it stays in body copy. */}
         <PixelText variant="body" className="mt-1">
-          after <PixelText variant="money">{formatPence(monthlyOutgoings)}</PixelText> of outgoings
+          after <PixelText variant="moneyInline">{formatPence(monthlyOutgoings)}</PixelText> of
+          outgoings
         </PixelText>
         <PixelButton
           label="EDIT OUTGOINGS"
-          tone="ghost"
+          tone="link"
           className="mt-4"
           onPress={() => router.push('/expenses')}
         />
       </PixelPanel>
 
       {goals.length > 0 ? (
-        <PixelPanel tone="slate">
-          <PixelText variant="title" tone="gold">
-            RECOMMENDED ROUTE
+        <PixelPanel tone="wash">
+          <PixelText variant="heading" tone="gold">
+            Recommended route
           </PixelText>
-          <PixelText variant="stat" className="mt-2">
+          <PixelText variant="figure" className="mt-2">
             {ROUTE_LABELS[comparison.recommended]}
           </PixelText>
           <PixelText variant="body" tone="bone" className="mt-2">
@@ -231,12 +248,12 @@ export default function PlanScreen() {
 
       <View className="mt-12 gap-3">
         <View className="flex-row items-center justify-between">
-          <PixelText variant="title">GOALS</PixelText>
-          <PixelButton label="MANAGE" tone="ghost" onPress={() => router.push('/goals')} />
+          <PixelText variant="heading">Goals</PixelText>
+          <PixelButton label="MANAGE" tone="link" onPress={() => router.push('/goals')} />
         </View>
 
         {goals.length === 0 ? (
-          <PixelPanel tone="ink" raised={false}>
+          <PixelPanel tone="wash">
             <PixelText variant="body">
               Nothing to save for yet. Add a goal and it will appear here with a date.
             </PixelText>

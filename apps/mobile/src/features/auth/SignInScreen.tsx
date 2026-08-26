@@ -32,7 +32,7 @@ export function SignInScreen() {
     >
       <View className="mb-10 items-center">
         <PixelText variant="display">ON-TRACK</PixelText>
-        <PixelText variant="label" className="mt-3">
+        <PixelText variant="meta" className="mt-3">
           Behaviour, levelled up
         </PixelText>
       </View>
@@ -44,9 +44,9 @@ export function SignInScreen() {
           disabled={busy}
         />
       ) : (
-        <PixelPanel tone="slate" borderTone="ember">
-          <PixelText variant="title" tone="ember">
-            NOT CONFIGURED
+        <PixelPanel tone="wash">
+          <PixelText variant="heading" tone="ember">
+            Not configured
           </PixelText>
           <PixelText variant="body" className="mt-2">
             EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID is not set. See docs/setup.md.
@@ -55,7 +55,7 @@ export function SignInScreen() {
       )}
 
       {error ? (
-        <PixelPanel tone="slate" borderTone="ember" className="mt-4">
+        <PixelPanel tone="wash" className="mt-4">
           <PixelText variant="body" tone="ember">
             {error}
           </PixelText>
