@@ -1,0 +1,788 @@
+<!doctype html><meta charset="utf-8" /><title>Foreground options</title>
+<style>
+  @font-face {
+    font-family: 'PressStart';
+    src: url('PressStart2P.ttf') format('truetype');
+  }
+  @font-face {
+    font-family: 'Pixelify';
+    src: url('PixelifySans.ttf') format('truetype');
+  }
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  body {
+    background: #0b0a13;
+  }
+  .phone {
+    position: relative;
+    width: 390px;
+    height: 844px;
+    overflow: hidden;
+  }
+  .phone canvas {
+    position: absolute;
+    inset: 0;
+  }
+  .fg {
+    position: absolute;
+    inset: 0;
+    padding: 58px 24px 0;
+    display: flex;
+    flex-direction: column;
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+  }
+  .mark {
+    font-family: 'PressStart', monospace;
+  }
+  .row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  body {
+    background: #08070f;
+    padding: 26px 22px;
+  }
+  .sheet {
+    display: flex;
+    gap: 20px;
+  }
+  .col {
+    width: 390px;
+  }
+  .cap {
+    font-family: -apple-system, 'Helvetica Neue', sans-serif;
+    font-size: 12px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: #a8a5c8;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .phone {
+    border-radius: 14px;
+  }
+</style>
+<div class="sheet">
+  <div class="col">
+    <div class="cap">A Frosted glass</div>
+    <div class="phone">
+      <canvas id="sky0"></canvas>
+      <div class="fg" style="gap: 26px">
+        <div class="row" style="align-items: flex-end">
+          <div>
+            <div class="mark" style="font-size: 15px; color: #e8e6f5; letter-spacing: 0">
+              on-track
+            </div>
+            <div style="font-size: 13px; color: #a8a5c8; margin-top: 7px; letter-spacing: 0.1px">
+              Your route forward
+            </div>
+          </div>
+          <div style="display: flex; gap: 16px; font-size: 14px; color: #4db4ff; font-weight: 500">
+            <span>Me</span><span>Trees</span>
+          </div>
+        </div>
+
+        <div
+          style="
+            background: rgba(25, 22, 52, 0.42);
+            backdrop-filter: blur(20px) saturate(1.15);
+            -webkit-backdrop-filter: blur(20px) saturate(1.15);
+            border: 1px solid rgba(232, 230, 245, 0.1);
+            border-radius: 20px;
+            padding: 20px;
+          "
+        >
+          <div class="row" style="margin-bottom: 16px">
+            <div style="font-size: 15px; font-weight: 600; color: #e8e6f5">Take-home</div>
+            <div style="font-size: 13px; color: #4db4ff; font-weight: 500">Edit</div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 11px; font-size: 14px">
+            <div class="row">
+              <span style="color: #a8a5c8">Gross</span
+              ><span class="num" style="color: #e8e6f5">£52,000</span>
+            </div>
+            <div class="row">
+              <span style="color: #a8a5c8">Pension</span
+              ><span class="num" style="color: #a8a5c8">−£2,600</span>
+            </div>
+            <div class="row">
+              <span style="color: #a8a5c8">Income tax</span
+              ><span class="num" style="color: #a8a5c8">−£7,366</span>
+            </div>
+            <div class="row">
+              <span style="color: #a8a5c8">National Insurance</span
+              ><span class="num" style="color: #a8a5c8">−£2,946</span>
+            </div>
+            <div class="row">
+              <span style="color: #a8a5c8">Student loan</span
+              ><span class="num" style="color: #a8a5c8">−£1,884</span>
+            </div>
+          </div>
+          <div style="height: 1px; background: rgba(232, 230, 245, 0.12); margin: 16px 0"></div>
+          <div class="row">
+            <span style="font-size: 14px; color: #a8a5c8">Net monthly</span>
+            <span
+              class="num"
+              style="font-size: 22px; font-weight: 600; color: #ffcc4d; letter-spacing: -0.4px"
+              >£3,100</span
+            >
+          </div>
+          <div style="font-size: 12px; color: #f59e2c; margin-top: 12px; line-height: 1.45">
+            2026-27 tables are seeded and unchecked against gov.uk.
+          </div>
+        </div>
+
+        <div
+          style="
+            background: rgba(25, 22, 52, 0.42);
+            backdrop-filter: blur(20px) saturate(1.15);
+            -webkit-backdrop-filter: blur(20px) saturate(1.15);
+            border: 1px solid rgba(232, 230, 245, 0.1);
+            border-radius: 20px;
+            padding: 20px;
+          "
+        >
+          <div style="font-size: 13px; color: #a8a5c8; letter-spacing: 0.2px">Monthly surplus</div>
+          <div
+            class="num"
+            style="
+              font-size: 46px;
+              font-weight: 600;
+              color: #ffcc4d;
+              letter-spacing: -1.6px;
+              margin: 6px 0 2px;
+            "
+          >
+            £1,645
+          </div>
+          <div class="num" style="font-size: 13px; color: #a8a5c8">after £1,455 of outgoings</div>
+        </div>
+
+        <div
+          style="
+            background: rgba(25, 22, 52, 0.42);
+            backdrop-filter: blur(20px) saturate(1.15);
+            -webkit-backdrop-filter: blur(20px) saturate(1.15);
+            border: 1px solid rgba(232, 230, 245, 0.1);
+            border-radius: 20px;
+            padding: 20px;
+          "
+        >
+          <div class="row" style="margin-bottom: 14px">
+            <span style="font-size: 15px; font-weight: 600; color: #e8e6f5">Soldering course</span>
+            <span class="num" style="font-size: 14px; color: #ffcc4d; font-weight: 600"
+              >£120 / £350</span
+            >
+          </div>
+          <div
+            style="
+              height: 6px;
+              border-radius: 3px;
+              background: rgba(232, 230, 245, 0.1);
+              overflow: hidden;
+            "
+          >
+            <div style="width: 34%; height: 100%; border-radius: 3px; background: #ffcc4d"></div>
+          </div>
+          <div class="row" style="margin-top: 14px; font-size: 13px">
+            <span style="color: #a8a5c8">This month</span
+            ><span class="num" style="color: #4db4ff">£230</span>
+          </div>
+          <div class="row" style="margin-top: 9px; font-size: 13px">
+            <span style="color: #a8a5c8">Lands</span
+            ><span class="num" style="color: #e8e6f5">Aug 2026</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="cap">B Editorial, no surfaces</div>
+    <div class="phone">
+      <canvas id="sky1"></canvas>
+      <div class="fg" style="gap: 0">
+        <div class="row" style="align-items: flex-end">
+          <div class="mark" style="font-size: 15px; color: #e8e6f5">on-track</div>
+          <div style="display: flex; gap: 18px; font-size: 14px; color: #4db4ff; font-weight: 500">
+            <span>Me</span><span>Trees</span>
+          </div>
+        </div>
+
+        <div style="margin-top: 64px">
+          <div
+            style="
+              font-size: 11px;
+              letter-spacing: 1.6px;
+              text-transform: uppercase;
+              color: #a8a5c8;
+              font-weight: 600;
+            "
+          >
+            Monthly surplus
+          </div>
+          <div
+            class="num"
+            style="
+              font-size: 72px;
+              font-weight: 300;
+              color: #ffcc4d;
+              letter-spacing: -3px;
+              line-height: 1.05;
+              margin-top: 10px;
+            "
+          >
+            £1,645
+          </div>
+          <div class="num" style="font-size: 14px; color: #a8a5c8; margin-top: 10px">
+            after £1,455 of outgoings each month
+          </div>
+        </div>
+
+        <div style="margin-top: 56px">
+          <div
+            style="
+              font-size: 11px;
+              letter-spacing: 1.6px;
+              text-transform: uppercase;
+              color: #a8a5c8;
+              font-weight: 600;
+            "
+          >
+            Take-home
+          </div>
+          <div style="height: 1px; background: rgba(232, 230, 245, 0.14); margin-top: 14px"></div>
+          <div style="display: flex; flex-direction: column">
+            <div
+              class="row"
+              style="
+                padding: 13px 0;
+                border-bottom: 1px solid rgba(232, 230, 245, 0.07);
+                font-size: 14px;
+              "
+            >
+              <span style="color: #a8a5c8">Gross</span
+              ><span class="num" style="color: #e8e6f5">£52,000</span>
+            </div>
+            <div
+              class="row"
+              style="
+                padding: 13px 0;
+                border-bottom: 1px solid rgba(232, 230, 245, 0.07);
+                font-size: 14px;
+              "
+            >
+              <span style="color: #a8a5c8">Income tax</span
+              ><span class="num" style="color: #a8a5c8">−£7,366</span>
+            </div>
+            <div
+              class="row"
+              style="
+                padding: 13px 0;
+                border-bottom: 1px solid rgba(232, 230, 245, 0.07);
+                font-size: 14px;
+              "
+            >
+              <span style="color: #a8a5c8">National Insurance</span
+              ><span class="num" style="color: #a8a5c8">−£2,946</span>
+            </div>
+            <div class="row" style="padding: 13px 0; font-size: 14px">
+              <span style="color: #a8a5c8">Student loan</span
+              ><span class="num" style="color: #a8a5c8">−£1,884</span>
+            </div>
+          </div>
+          <div style="height: 2px; background: rgba(232, 230, 245, 0.2)"></div>
+          <div class="row" style="padding-top: 15px">
+            <span style="font-size: 14px; color: #e8e6f5">Net monthly</span>
+            <span
+              class="num"
+              style="font-size: 26px; font-weight: 400; color: #ffcc4d; letter-spacing: -0.8px"
+              >£3,100</span
+            >
+          </div>
+          <div style="font-size: 12px; color: #f59e2c; margin-top: 12px; line-height: 1.45">
+            2026-27 tables are seeded and unchecked against gov.uk.
+          </div>
+        </div>
+
+        <div style="margin-top: 52px">
+          <div
+            style="
+              font-size: 11px;
+              letter-spacing: 1.6px;
+              text-transform: uppercase;
+              color: #a8a5c8;
+              font-weight: 600;
+            "
+          >
+            Next goal
+          </div>
+          <div class="row" style="margin-top: 16px; align-items: baseline">
+            <span style="font-size: 19px; color: #e8e6f5; font-weight: 500">Soldering course</span>
+            <span class="num" style="font-size: 14px; color: #ffcc4d">£120 / £350</span>
+          </div>
+          <div style="height: 2px; background: rgba(232, 230, 245, 0.12); margin-top: 16px">
+            <div style="width: 34%; height: 100%; background: #ffcc4d"></div>
+          </div>
+          <div class="num" style="font-size: 13px; color: #a8a5c8; margin-top: 14px">
+            £230 this month &nbsp;·&nbsp; lands Aug 2026
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="cap">C Elevated cards</div>
+    <div class="phone">
+      <canvas id="sky2"></canvas>
+      <div class="fg" style="gap: 20px">
+        <div class="row" style="align-items: flex-end">
+          <div>
+            <div class="mark" style="font-size: 15px; color: #e8e6f5">on-track</div>
+            <div style="font-size: 13px; color: #a8a5c8; margin-top: 7px">Your route forward</div>
+          </div>
+          <div style="display: flex; gap: 16px; font-size: 14px; color: #4db4ff; font-weight: 500">
+            <span>Me</span><span>Trees</span>
+          </div>
+        </div>
+
+        <div
+          style="
+            background: #14122b;
+            border-radius: 22px;
+            padding: 22px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+          "
+        >
+          <div class="row" style="margin-bottom: 18px">
+            <div style="font-size: 15px; font-weight: 600; color: #e8e6f5">Take-home</div>
+            <div style="font-size: 13px; color: #4db4ff; font-weight: 500">Edit</div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 12px; font-size: 14px">
+            <div class="row">
+              <span style="color: #a8a5c8">Gross</span
+              ><span class="num" style="color: #e8e6f5">£52,000</span>
+            </div>
+            <div class="row">
+              <span style="color: #a8a5c8">Pension</span
+              ><span class="num" style="color: #a8a5c8">−£2,600</span>
+            </div>
+            <div class="row">
+              <span style="color: #a8a5c8">Income tax</span
+              ><span class="num" style="color: #a8a5c8">−£7,366</span>
+            </div>
+            <div class="row">
+              <span style="color: #a8a5c8">National Insurance</span
+              ><span class="num" style="color: #a8a5c8">−£2,946</span>
+            </div>
+            <div class="row">
+              <span style="color: #a8a5c8">Student loan</span
+              ><span class="num" style="color: #a8a5c8">−£1,884</span>
+            </div>
+          </div>
+          <div
+            style="background: #1c1940; border-radius: 14px; padding: 14px 16px; margin-top: 18px"
+          >
+            <div class="row">
+              <span style="font-size: 14px; color: #a8a5c8">Net monthly</span>
+              <span
+                class="num"
+                style="font-size: 24px; font-weight: 600; color: #ffcc4d; letter-spacing: -0.5px"
+                >£3,100</span
+              >
+            </div>
+          </div>
+          <div style="font-size: 12px; color: #f59e2c; margin-top: 14px; line-height: 1.45">
+            2026-27 tables are seeded and unchecked against gov.uk.
+          </div>
+        </div>
+
+        <div
+          style="
+            background: #14122b;
+            border-radius: 22px;
+            padding: 22px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+          "
+        >
+          <div style="font-size: 13px; color: #a8a5c8">Monthly surplus</div>
+          <div
+            class="num"
+            style="
+              font-size: 44px;
+              font-weight: 700;
+              color: #ffcc4d;
+              letter-spacing: -1.4px;
+              margin: 6px 0 2px;
+            "
+          >
+            £1,645
+          </div>
+          <div class="num" style="font-size: 13px; color: #a8a5c8">after £1,455 of outgoings</div>
+        </div>
+
+        <div
+          style="
+            background: #14122b;
+            border-radius: 22px;
+            padding: 22px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+          "
+        >
+          <div class="row" style="margin-bottom: 14px">
+            <span style="font-size: 15px; font-weight: 600; color: #e8e6f5">Soldering course</span>
+            <span class="num" style="font-size: 14px; color: #ffcc4d; font-weight: 600"
+              >£120 / £350</span
+            >
+          </div>
+          <div style="height: 9px; border-radius: 5px; background: #221f4a; overflow: hidden">
+            <div
+              style="
+                width: 34%;
+                height: 100%;
+                border-radius: 5px;
+                background: linear-gradient(90deg, #f59e2c, #ffcc4d);
+              "
+            ></div>
+          </div>
+          <div class="row" style="margin-top: 14px; font-size: 13px">
+            <span style="color: #a8a5c8">This month</span
+            ><span class="num" style="color: #4db4ff">£230</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="cap">D Hybrid: modern prose, mono figures</div>
+    <div class="phone">
+      <canvas id="sky3"></canvas>
+      <div class="fg" style="gap: 0">
+        <div class="row" style="align-items: flex-end">
+          <div class="mark" style="font-size: 15px; color: #e8e6f5">on-track</div>
+          <div
+            style="
+              display: flex;
+              gap: 18px;
+              font-size: 13px;
+              color: #4db4ff;
+              font-weight: 500;
+              letter-spacing: 0.3px;
+            "
+          >
+            <span>Me</span><span>Trees</span>
+          </div>
+        </div>
+
+        <div style="margin-top: 52px; border-left: 2px solid #ffcc4d; padding-left: 18px">
+          <div
+            style="
+              font-size: 12px;
+              letter-spacing: 1.2px;
+              text-transform: uppercase;
+              color: #a8a5c8;
+              font-weight: 600;
+            "
+          >
+            Monthly surplus
+          </div>
+          <div
+            style="
+              font-family: 'SF Mono', Menlo, monospace;
+              font-size: 52px;
+              font-weight: 500;
+              color: #ffcc4d;
+              letter-spacing: -2px;
+              margin-top: 8px;
+              line-height: 1;
+            "
+          >
+            £1,645
+          </div>
+          <div
+            style="
+              font-size: 13px;
+              color: #a8a5c8;
+              margin-top: 10px;
+              font-family: 'SF Mono', Menlo, monospace;
+            "
+          >
+            after £1,455 of outgoings
+          </div>
+        </div>
+
+        <div style="margin-top: 46px; background: rgba(11, 10, 19, 0.55); padding: 20px">
+          <div class="row" style="margin-bottom: 18px">
+            <div
+              style="
+                font-size: 12px;
+                letter-spacing: 1.2px;
+                text-transform: uppercase;
+                color: #e8e6f5;
+                font-weight: 600;
+              "
+            >
+              Take-home
+            </div>
+            <div
+              style="
+                font-size: 12px;
+                color: #4db4ff;
+                font-weight: 600;
+                letter-spacing: 0.6px;
+                text-transform: uppercase;
+              "
+            >
+              Edit
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 11px; font-size: 14px">
+            <div class="row">
+              <span style="color: #a8a5c8">Gross</span
+              ><span
+                style="color: #e8e6f5; font-family: 'SF Mono', Menlo, monospace; font-size: 13px"
+                >£52,000</span
+              >
+            </div>
+            <div class="row">
+              <span style="color: #a8a5c8">Pension</span
+              ><span
+                style="color: #5a5878; font-family: 'SF Mono', Menlo, monospace; font-size: 13px"
+                >−£2,600</span
+              >
+            </div>
+            <div class="row">
+              <span style="color: #a8a5c8">Income tax</span
+              ><span
+                style="color: #5a5878; font-family: 'SF Mono', Menlo, monospace; font-size: 13px"
+                >−£7,366</span
+              >
+            </div>
+            <div class="row">
+              <span style="color: #a8a5c8">National Insurance</span
+              ><span
+                style="color: #5a5878; font-family: 'SF Mono', Menlo, monospace; font-size: 13px"
+                >−£2,946</span
+              >
+            </div>
+            <div class="row">
+              <span style="color: #a8a5c8">Student loan</span
+              ><span
+                style="color: #5a5878; font-family: 'SF Mono', Menlo, monospace; font-size: 13px"
+                >−£1,884</span
+              >
+            </div>
+          </div>
+          <div style="height: 2px; background: #2b2a45; margin: 16px 0"></div>
+          <div class="row">
+            <span style="font-size: 14px; color: #e8e6f5">Net monthly</span>
+            <span
+              style="
+                font-family: 'SF Mono', Menlo, monospace;
+                font-size: 22px;
+                font-weight: 500;
+                color: #ffcc4d;
+                letter-spacing: -0.6px;
+              "
+              >£3,100</span
+            >
+          </div>
+          <div style="font-size: 12px; color: #f59e2c; margin-top: 13px; line-height: 1.45">
+            2026-27 tables are seeded and unchecked against gov.uk.
+          </div>
+        </div>
+
+        <div style="margin-top: 34px; padding: 0 2px">
+          <div class="row" style="align-items: baseline">
+            <span style="font-size: 16px; color: #e8e6f5; font-weight: 600">Soldering course</span>
+            <span style="font-family: 'SF Mono', Menlo, monospace; font-size: 13px; color: #ffcc4d"
+              >£120 / £350</span
+            >
+          </div>
+          <div style="display: flex; gap: 3px; margin-top: 14px">
+            <div style="flex: 1; height: 8px; background: #ffcc4d"></div>
+            <div style="flex: 1; height: 8px; background: #ffcc4d"></div>
+            <div style="flex: 1; height: 8px; background: #ffcc4d"></div>
+            <div style="flex: 1; height: 8px; background: #ffcc4d"></div>
+            <div style="flex: 1; height: 8px; background: #2b2a45"></div>
+            <div style="flex: 1; height: 8px; background: #2b2a45"></div>
+            <div style="flex: 1; height: 8px; background: #2b2a45"></div>
+            <div style="flex: 1; height: 8px; background: #2b2a45"></div>
+            <div style="flex: 1; height: 8px; background: #2b2a45"></div>
+            <div style="flex: 1; height: 8px; background: #2b2a45"></div>
+            <div style="flex: 1; height: 8px; background: #2b2a45"></div>
+            <div style="flex: 1; height: 8px; background: #2b2a45"></div>
+          </div>
+          <div
+            style="
+              font-size: 13px;
+              color: #a8a5c8;
+              margin-top: 14px;
+              font-family: 'SF Mono', Menlo, monospace;
+            "
+          >
+            £230 this month · lands Aug 2026
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  const PAL = {
+    void: '#0b0a13',
+    ink: '#191634',
+    slate: '#2b2a45',
+    steel: '#5A5878',
+    mist: '#A8A5C8',
+    bone: '#e8e6f5',
+    gold: '#ffcc4d',
+    amber: '#f59e2c',
+    ember: '#FF6F5E',
+    moss: '#57c26a',
+    jade: '#2f9e63',
+    sky: '#4db4ff',
+  }
+  const SKY = {
+    stops: ['#0B0A13', '#141232', '#1E1B44', '#2E2456', '#8A4A3C'],
+    positions: [0, 0.45, 0.75, 0.92, 1],
+  }
+  const CELL = 4,
+    TREAD = 8
+  const BAYER = [
+    [0, 8, 2, 10],
+    [12, 4, 14, 6],
+    [3, 11, 1, 9],
+    [15, 7, 13, 5],
+  ]
+  const DITHER_AT = [0.24, 0.41, 0.57, 0.72, 0.86],
+    DITHER_ROWS = 10
+
+  function lcg(seed) {
+    let s = seed >>> 0
+    return () => {
+      s = (Math.imul(s, 1664525) + 1013904223) >>> 0
+      return s / 0x100000000
+    }
+  }
+  function mixHex(a, b, t) {
+    const ch = (h, i) => parseInt(h.slice(i, i + 2), 16)
+    return (
+      '#' +
+      [1, 3, 5]
+        .map((i) =>
+          Math.round(ch(a, i) + (ch(b, i) - ch(a, i)) * t)
+            .toString(16)
+            .padStart(2, '0'),
+        )
+        .join('')
+    )
+  }
+  function sampleSky(t) {
+    const c = Math.min(1, Math.max(0, t))
+    let i = 0
+    while (i < SKY.positions.length - 2 && c > SKY.positions[i + 1]) i++
+    const f0 = SKY.positions[i],
+      f1 = SKY.positions[i + 1]
+    return mixHex(SKY.stops[i], SKY.stops[i + 1], f1 === f0 ? 0 : (c - f0) / (f1 - f0))
+  }
+  function ridgeProfile(rand, columns, min, max) {
+    const spacing = 6,
+      n = Math.ceil(columns / spacing) + 2
+    const ctrl = Array.from({ length: n }, () => min + rand() * (max - min))
+    const out = []
+    for (let i = 0; i < columns; i++) {
+      const t = i / spacing,
+        k = Math.floor(t),
+        f = t - k,
+        s = f * f * (3 - 2 * f)
+      out.push(Math.round((ctrl[k] + (ctrl[k + 1] - ctrl[k]) * s) / TREAD) * TREAD)
+    }
+    return out
+  }
+  /* Ported verbatim from apps/mobile/src/canvas/SkyBackdrop.tsx, same seed and
+   the same order of rand() calls, so this is the real background. */
+  function renderSky(canvas, width, height) {
+    const dpr = window.devicePixelRatio || 1
+    canvas.width = width * dpr
+    canvas.height = height * dpr
+    canvas.style.width = width + 'px'
+    canvas.style.height = height + 'px'
+    const g = canvas.getContext('2d')
+    g.scale(dpr, dpr)
+    const rand = lcg(0x0b0a13)
+    const R = (x, y, w, h) => g.fillRect(Math.round(x), Math.round(y), w, h)
+
+    const grad = g.createLinearGradient(0, 0, 0, height)
+    SKY.stops.forEach((c, i) => grad.addColorStop(SKY.positions[i], c))
+    g.fillStyle = grad
+    g.fillRect(0, 0, width, height)
+
+    const columns = Math.ceil(width / TREAD)
+    const heights = ridgeProfile(rand, columns, height * 0.87, height * 0.93)
+    const heightAt = (x) => heights[Math.min(columns - 1, Math.max(0, Math.floor(x / TREAD)))]
+
+    const canopy = []
+    for (let x = -CELL; x < width + CELL; x += CELL * 5) {
+      if (rand() > 0.55) continue
+      const base = heightAt(x) + CELL * 3,
+        rows = 7 + Math.floor(rand() * 4)
+      for (let r = 0; r < rows; r++) {
+        const w = (r * 2 + 1) * CELL
+        canopy.push([x - w / 2 + CELL / 2, base - (rows - r) * CELL, w, CELL])
+      }
+    }
+    const windows = []
+    const townX = width * 0.62
+    for (let i = 0; i < 8; i++) {
+      const x = townX + (rand() - 0.5) * 120
+      windows.push([x, heightAt(x) + CELL * 2 + Math.floor(rand() * 6) * CELL, CELL, CELL])
+    }
+    const mkStars = (n) => {
+      const a = []
+      for (let i = 0; i < n; i++)
+        a.push([rand() * width, height * 0.62 * Math.pow(rand(), 2), 2, 2])
+      return a
+    }
+    const sf = mkStars(60),
+      sm = mkStars(30),
+      sb = mkStars(10)
+
+    for (const p of DITHER_AT) {
+      g.fillStyle = sampleSky(p - 0.04)
+      const top = Math.round((height * p) / CELL) * CELL
+      for (let r = 0; r < DITHER_ROWS; r++) {
+        const d = 0.85 * (1 - r / (DITHER_ROWS - 1))
+        for (let c = 0; c * CELL < width; c++) {
+          if (BAYER[r % 4][c % 4] / 16 >= d) continue
+          R(c * CELL, top + r * CELL, CELL, CELL)
+        }
+      }
+    }
+    const paint = (list, color, alpha) => {
+      g.globalAlpha = alpha
+      g.fillStyle = color
+      list.forEach((r) => R(...r))
+      g.globalAlpha = 1
+    }
+    paint(sf, PAL.bone, 0.14)
+    paint(sm, PAL.bone, 0.3)
+    paint(sb, PAL.bone, 0.6)
+    paint(canopy, PAL.moss, 0.22)
+    g.globalAlpha = 1
+    g.fillStyle = PAL.void
+    for (let i = 0; i < columns; i++) R(i * TREAD, heights[i], TREAD, height - heights[i] + TREAD)
+    paint(windows, PAL.amber, 0.6)
+  }
+
+  ;[0, 1, 2, 3].forEach((i) => renderSky(document.getElementById('sky' + i), 390, 844))
+</script>
