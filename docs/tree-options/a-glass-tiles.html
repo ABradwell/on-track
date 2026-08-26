@@ -1,199 +1,420 @@
-<!doctype html><meta charset="utf-8"><title>Glass tiles</title>
+<!doctype html><meta charset="utf-8" /><title>Glass tiles</title>
 <style>
-@font-face { font-family:'PressStart'; src:url('../design-options/PressStart2P.ttf') format('truetype'); }
-* { margin:0; padding:0; box-sizing:border-box; }
-body { background:#0b0a13; }
-.phone { position:relative; width:390px; height:844px; overflow:hidden;
-         font-family:-apple-system,'SF Pro Text','Helvetica Neue',sans-serif;
-         -webkit-font-smoothing:antialiased; }
-.phone > canvas.sky { position:absolute; inset:0; }
-.hdr { position:absolute; left:24px; right:24px; top:52px; z-index:3; display:flex;
-       align-items:baseline; justify-content:space-between; }
-.hdr h1 { font-size:22px; font-weight:600; color:#e8e6f5; letter-spacing:-.5px; }
-.hdr a { font-size:14px; font-weight:500; color:#4db4ff; text-decoration:none; }
-.bar { position:absolute; left:24px; right:24px; top:92px; z-index:3; }
-.bar .track { height:6px; border-radius:3px; background:rgba(232,230,245,.10); overflow:hidden; }
-.bar .fill { height:100%; width:30%; border-radius:3px; background:#ffcc4d; }
-.bar .meta { margin-top:8px; font-size:13px; color:#A8A5C8; }
-.stage { position:absolute; inset:0; z-index:2; }
+  @font-face {
+    font-family: 'PressStart';
+    src: url('../design-options/PressStart2P.ttf') format('truetype');
+  }
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  body {
+    background: #0b0a13;
+  }
+  .phone {
+    position: relative;
+    width: 390px;
+    height: 844px;
+    overflow: hidden;
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .phone > canvas.sky {
+    position: absolute;
+    inset: 0;
+  }
+  .hdr {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    top: 52px;
+    z-index: 3;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .hdr h1 {
+    font-size: 22px;
+    font-weight: 600;
+    color: #e8e6f5;
+    letter-spacing: -0.5px;
+  }
+  .hdr a {
+    font-size: 14px;
+    font-weight: 500;
+    color: #4db4ff;
+    text-decoration: none;
+  }
+  .bar {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    top: 92px;
+    z-index: 3;
+  }
+  .bar .track {
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(232, 230, 245, 0.1);
+    overflow: hidden;
+  }
+  .bar .fill {
+    height: 100%;
+    width: 30%;
+    border-radius: 3px;
+    background: #ffcc4d;
+  }
+  .bar .meta {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #a8a5c8;
+  }
+  .stage {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+  }
 </style>
 <div class="phone">
   <canvas class="sky" id="sky"></canvas>
   <svg class="stage" id="stage" viewBox="0 0 560 1212"></svg>
-  <div class="hdr"><h1>Jewellery Making</h1><a>Back</a></div>
-  <div class="bar"><div class="track"><div class="fill"></div></div>
-    <div class="meta">3 of 14 &middot; 48 of 348 XP</div></div>
-  
+  <div class="hdr">
+    <h1>Jewellery Making</h1>
+    <a>Back</a>
+  </div>
+  <div class="bar">
+    <div class="track"><div class="fill"></div></div>
+    <div class="meta">3 of 14 &middot; 48 of 348 XP</div>
+  </div>
 </div>
 <script>
-const PAL = {
-  void:'#0b0a13', ink:'#191634', slate:'#2b2a45', steel:'#5A5878',
-  mist:'#A8A5C8', bone:'#e8e6f5', gold:'#ffcc4d', amber:'#f59e2c',
-  ember:'#FF6F5E', moss:'#57c26a', jade:'#2f9e63', sky:'#4db4ff'
-};
-const SKY = {
-  stops: ['#0B0A13','#141232','#1E1B44','#2E2456','#8A4A3C'],
-  positions: [0, 0.45, 0.75, 0.92, 1]
-};
-const CELL = 4, TREAD = 8;
-const BAYER = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
-const DITHER_AT = [0.24,0.41,0.57,0.72,0.86], DITHER_ROWS = 10;
-
-function lcg(seed){ let s = seed>>>0; return () => { s = (Math.imul(s,1664525)+1013904223)>>>0; return s/0x100000000; }; }
-function mixHex(a,b,t){
-  const ch=(h,i)=>parseInt(h.slice(i,i+2),16);
-  return '#'+[1,3,5].map(i=>Math.round(ch(a,i)+(ch(b,i)-ch(a,i))*t).toString(16).padStart(2,'0')).join('');
-}
-function sampleSky(t){
-  const c=Math.min(1,Math.max(0,t)); let i=0;
-  while(i<SKY.positions.length-2 && c>SKY.positions[i+1]) i++;
-  const f0=SKY.positions[i], f1=SKY.positions[i+1];
-  return mixHex(SKY.stops[i], SKY.stops[i+1], f1===f0?0:(c-f0)/(f1-f0));
-}
-function ridgeProfile(rand, columns, min, max){
-  const spacing=6, n=Math.ceil(columns/spacing)+2;
-  const ctrl=Array.from({length:n},()=>min+rand()*(max-min)); const out=[];
-  for(let i=0;i<columns;i++){
-    const t=i/spacing, k=Math.floor(t), f=t-k, s=f*f*(3-2*f);
-    out.push(Math.round((ctrl[k]+(ctrl[k+1]-ctrl[k])*s)/TREAD)*TREAD);
+  const PAL = {
+    void: '#0b0a13',
+    ink: '#191634',
+    slate: '#2b2a45',
+    steel: '#5A5878',
+    mist: '#A8A5C8',
+    bone: '#e8e6f5',
+    gold: '#ffcc4d',
+    amber: '#f59e2c',
+    ember: '#FF6F5E',
+    moss: '#57c26a',
+    jade: '#2f9e63',
+    sky: '#4db4ff',
   }
-  return out;
-}
-/* Ported verbatim from apps/mobile/src/canvas/SkyBackdrop.tsx, same seed and
-   the same order of rand() calls, so this is the real background. */
-function renderSky(canvas, width, height){
-  const dpr = window.devicePixelRatio || 1;
-  canvas.width = width*dpr; canvas.height = height*dpr;
-  canvas.style.width = width+'px'; canvas.style.height = height+'px';
-  const g = canvas.getContext('2d'); g.scale(dpr,dpr);
-  const rand = lcg(0x0b0a13);
-  const R=(x,y,w,h)=>g.fillRect(Math.round(x),Math.round(y),w,h);
-
-  const grad = g.createLinearGradient(0,0,0,height);
-  SKY.stops.forEach((c,i)=>grad.addColorStop(SKY.positions[i], c));
-  g.fillStyle = grad; g.fillRect(0,0,width,height);
-
-  const columns = Math.ceil(width/TREAD);
-  const heights = ridgeProfile(rand, columns, height*0.87, height*0.93);
-  const heightAt = x => heights[Math.min(columns-1, Math.max(0, Math.floor(x/TREAD)))];
-
-  const canopy=[];
-  for(let x=-CELL; x<width+CELL; x+=CELL*5){
-    if(rand()>0.55) continue;
-    const base=heightAt(x)+CELL*3, rows=7+Math.floor(rand()*4);
-    for(let r=0;r<rows;r++){ const w=(r*2+1)*CELL; canopy.push([x-w/2+CELL/2, base-(rows-r)*CELL, w, CELL]); }
+  const SKY = {
+    stops: ['#0B0A13', '#141232', '#1E1B44', '#2E2456', '#8A4A3C'],
+    positions: [0, 0.45, 0.75, 0.92, 1],
   }
-  const windows=[]; const townX=width*0.62;
-  for(let i=0;i<8;i++){ const x=townX+(rand()-0.5)*120; windows.push([x, heightAt(x)+CELL*2+Math.floor(rand()*6)*CELL, CELL, CELL]); }
-  const mkStars = n => { const a=[]; for(let i=0;i<n;i++) a.push([rand()*width, height*0.62*Math.pow(rand(),2), 2, 2]); return a; };
-  const sf=mkStars(60), sm=mkStars(30), sb=mkStars(10);
+  const CELL = 4,
+    TREAD = 8
+  const BAYER = [
+    [0, 8, 2, 10],
+    [12, 4, 14, 6],
+    [3, 11, 1, 9],
+    [15, 7, 13, 5],
+  ]
+  const DITHER_AT = [0.24, 0.41, 0.57, 0.72, 0.86],
+    DITHER_ROWS = 10
 
-  for(const p of DITHER_AT){
-    g.fillStyle = sampleSky(p-0.04);
-    const top = Math.round(height*p/CELL)*CELL;
-    for(let r=0;r<DITHER_ROWS;r++){
-      const d = 0.85*(1-r/(DITHER_ROWS-1));
-      for(let c=0;c*CELL<width;c++){ if(BAYER[r%4][c%4]/16 >= d) continue; R(c*CELL, top+r*CELL, CELL, CELL); }
+  function lcg(seed) {
+    let s = seed >>> 0
+    return () => {
+      s = (Math.imul(s, 1664525) + 1013904223) >>> 0
+      return s / 0x100000000
     }
   }
-  const paint=(list,color,alpha)=>{ g.globalAlpha=alpha; g.fillStyle=color; list.forEach(r=>R(...r)); g.globalAlpha=1; };
-  paint(sf, PAL.bone, 0.14); paint(sm, PAL.bone, 0.30); paint(sb, PAL.bone, 0.60);
-  paint(canopy, PAL.moss, 0.22);
-  g.globalAlpha=1; g.fillStyle=PAL.void;
-  for(let i=0;i<columns;i++) R(i*TREAD, heights[i], TREAD, height-heights[i]+TREAD);
-  paint(windows, PAL.amber, 0.60);
-}
+  function mixHex(a, b, t) {
+    const ch = (h, i) => parseInt(h.slice(i, i + 2), 16)
+    return (
+      '#' +
+      [1, 3, 5]
+        .map((i) =>
+          Math.round(ch(a, i) + (ch(b, i) - ch(a, i)) * t)
+            .toString(16)
+            .padStart(2, '0'),
+        )
+        .join('')
+    )
+  }
+  function sampleSky(t) {
+    const c = Math.min(1, Math.max(0, t))
+    let i = 0
+    while (i < SKY.positions.length - 2 && c > SKY.positions[i + 1]) i++
+    const f0 = SKY.positions[i],
+      f1 = SKY.positions[i + 1]
+    return mixHex(SKY.stops[i], SKY.stops[i + 1], f1 === f0 ? 0 : (c - f0) / (f1 - f0))
+  }
+  function ridgeProfile(rand, columns, min, max) {
+    const spacing = 6,
+      n = Math.ceil(columns / spacing) + 2
+    const ctrl = Array.from({ length: n }, () => min + rand() * (max - min))
+    const out = []
+    for (let i = 0; i < columns; i++) {
+      const t = i / spacing,
+        k = Math.floor(t),
+        f = t - k,
+        s = f * f * (3 - 2 * f)
+      out.push(Math.round((ctrl[k] + (ctrl[k + 1] - ctrl[k]) * s) / TREAD) * TREAD)
+    }
+    return out
+  }
+  /* Ported verbatim from apps/mobile/src/canvas/SkyBackdrop.tsx, same seed and
+   the same order of rand() calls, so this is the real background. */
+  function renderSky(canvas, width, height) {
+    const dpr = window.devicePixelRatio || 1
+    canvas.width = width * dpr
+    canvas.height = height * dpr
+    canvas.style.width = width + 'px'
+    canvas.style.height = height + 'px'
+    const g = canvas.getContext('2d')
+    g.scale(dpr, dpr)
+    const rand = lcg(0x0b0a13)
+    const R = (x, y, w, h) => g.fillRect(Math.round(x), Math.round(y), w, h)
 
-renderSky(document.getElementById('sky'), 390, 844);
+    const grad = g.createLinearGradient(0, 0, 0, height)
+    SKY.stops.forEach((c, i) => grad.addColorStop(SKY.positions[i], c))
+    g.fillStyle = grad
+    g.fillRect(0, 0, width, height)
 
-const NODES = [
-  ['safety','Bench Safety','complete'],   ['metals','Metal Types','complete'],
-  ['sawing','Sawing','complete'],         ['filing','Filing','in_progress'],
-  ['annealing','Annealing','available'],  ['soldering','Soldering','available'],
-  ['casting','Casting','available'],      ['forming','Forming','locked'],
-  ['ring-sizing','Ring Sizing','locked'], ['stone-setting','Stone Setting','locked'],
-  ['bezel','Bezel Setting','locked'],     ['prong','Prong Setting','locked'],
-  ['filigree','Filigree','locked'],       ['finishing','Polishing','locked'],
-];
-const EDGES = [
-  ['safety','metals'],['safety','sawing'],['sawing','filing'],['filing','finishing'],
-  ['metals','annealing'],['metals','soldering'],['sawing','soldering'],['metals','casting'],
-  ['annealing','forming'],['soldering','ring-sizing'],['soldering','stone-setting'],
-  ['stone-setting','bezel'],['stone-setting','prong'],['soldering','filigree'],['filing','filigree'],
-];
+    const columns = Math.ceil(width / TREAD)
+    const heights = ridgeProfile(rand, columns, height * 0.87, height * 0.93)
+    const heightAt = (x) => heights[Math.min(columns - 1, Math.max(0, Math.floor(x / TREAD)))]
 
-/* Longest-path layering, the same rule as packages/core/src/graph/layout.ts:
+    const canopy = []
+    for (let x = -CELL; x < width + CELL; x += CELL * 5) {
+      if (rand() > 0.55) continue
+      const base = heightAt(x) + CELL * 3,
+        rows = 7 + Math.floor(rand() * 4)
+      for (let r = 0; r < rows; r++) {
+        const w = (r * 2 + 1) * CELL
+        canopy.push([x - w / 2 + CELL / 2, base - (rows - r) * CELL, w, CELL])
+      }
+    }
+    const windows = []
+    const townX = width * 0.62
+    for (let i = 0; i < 8; i++) {
+      const x = townX + (rand() - 0.5) * 120
+      windows.push([x, heightAt(x) + CELL * 2 + Math.floor(rand() * 6) * CELL, CELL, CELL])
+    }
+    const mkStars = (n) => {
+      const a = []
+      for (let i = 0; i < n; i++)
+        a.push([rand() * width, height * 0.62 * Math.pow(rand(), 2), 2, 2])
+      return a
+    }
+    const sf = mkStars(60),
+      sm = mkStars(30),
+      sb = mkStars(10)
+
+    for (const p of DITHER_AT) {
+      g.fillStyle = sampleSky(p - 0.04)
+      const top = Math.round((height * p) / CELL) * CELL
+      for (let r = 0; r < DITHER_ROWS; r++) {
+        const d = 0.85 * (1 - r / (DITHER_ROWS - 1))
+        for (let c = 0; c * CELL < width; c++) {
+          if (BAYER[r % 4][c % 4] / 16 >= d) continue
+          R(c * CELL, top + r * CELL, CELL, CELL)
+        }
+      }
+    }
+    const paint = (list, color, alpha) => {
+      g.globalAlpha = alpha
+      g.fillStyle = color
+      list.forEach((r) => R(...r))
+      g.globalAlpha = 1
+    }
+    paint(sf, PAL.bone, 0.14)
+    paint(sm, PAL.bone, 0.3)
+    paint(sb, PAL.bone, 0.6)
+    paint(canopy, PAL.moss, 0.22)
+    g.globalAlpha = 1
+    g.fillStyle = PAL.void
+    for (let i = 0; i < columns; i++) R(i * TREAD, heights[i], TREAD, height - heights[i] + TREAD)
+    paint(windows, PAL.amber, 0.6)
+  }
+
+  renderSky(document.getElementById('sky'), 390, 844)
+
+  const NODES = [
+    ['safety', 'Bench Safety', 'complete'],
+    ['metals', 'Metal Types', 'complete'],
+    ['sawing', 'Sawing', 'complete'],
+    ['filing', 'Filing', 'in_progress'],
+    ['annealing', 'Annealing', 'available'],
+    ['soldering', 'Soldering', 'available'],
+    ['casting', 'Casting', 'available'],
+    ['forming', 'Forming', 'locked'],
+    ['ring-sizing', 'Ring Sizing', 'locked'],
+    ['stone-setting', 'Stone Setting', 'locked'],
+    ['bezel', 'Bezel Setting', 'locked'],
+    ['prong', 'Prong Setting', 'locked'],
+    ['filigree', 'Filigree', 'locked'],
+    ['finishing', 'Polishing', 'locked'],
+  ]
+  const EDGES = [
+    ['safety', 'metals'],
+    ['safety', 'sawing'],
+    ['sawing', 'filing'],
+    ['filing', 'finishing'],
+    ['metals', 'annealing'],
+    ['metals', 'soldering'],
+    ['sawing', 'soldering'],
+    ['metals', 'casting'],
+    ['annealing', 'forming'],
+    ['soldering', 'ring-sizing'],
+    ['soldering', 'stone-setting'],
+    ['stone-setting', 'bezel'],
+    ['stone-setting', 'prong'],
+    ['soldering', 'filigree'],
+    ['filing', 'filigree'],
+  ]
+
+  /* Longest-path layering, the same rule as packages/core/src/graph/layout.ts:
    a node sits one below its deepest parent, so converging branches line up. */
-function layout(){
-  const parents = {}, depth = {};
-  NODES.forEach(([k]) => { parents[k] = []; });
-  EDGES.forEach(([a,b]) => parents[b].push(a));
-  const resolve = k => {
-    if (depth[k] !== undefined) return depth[k];
-    const p = parents[k];
-    depth[k] = p.length ? Math.max(...p.map(resolve)) + 1 : 0;
-    return depth[k];
-  };
-  NODES.forEach(([k]) => resolve(k));
+  function layout() {
+    const parents = {},
+      depth = {}
+    NODES.forEach(([k]) => {
+      parents[k] = []
+    })
+    EDGES.forEach(([a, b]) => parents[b].push(a))
+    const resolve = (k) => {
+      if (depth[k] !== undefined) return depth[k]
+      const p = parents[k]
+      depth[k] = p.length ? Math.max(...p.map(resolve)) + 1 : 0
+      return depth[k]
+    }
+    NODES.forEach(([k]) => resolve(k))
 
-  const layers = [];
-  NODES.forEach(([k,title,state]) => {
-    (layers[depth[k]] ||= []).push({ key:k, title, state, layer:depth[k] });
-  });
-  // One barycentre sweep, so an edge crosses as little as possible.
-  const index = {};
-  layers.forEach(row => row.forEach((n,i) => { index[n.key] = i; }));
-  layers.forEach((row, d) => {
-    if (!d) return;
-    row.sort((a,b) => {
-      const bary = n => {
-        const p = parents[n.key];
-        return p.length ? p.reduce((s,k) => s + (index[k] ?? 0), 0) / p.length : 0;
-      };
-      return bary(a) - bary(b);
-    });
-    row.forEach((n,i) => { index[n.key] = i; });
-  });
-  return layers;
-}
-const LAYERS = layout();
-const BY_KEY = {};
-LAYERS.forEach(row => row.forEach(n => { BY_KEY[n.key] = n; }));
+    const layers = []
+    NODES.forEach(([k, title, state]) => {
+      ;(layers[depth[k]] ||= []).push({ key: k, title, state, layer: depth[k] })
+    })
+    // One barycentre sweep, so an edge crosses as little as possible.
+    const index = {}
+    layers.forEach((row) =>
+      row.forEach((n, i) => {
+        index[n.key] = i
+      }),
+    )
+    layers.forEach((row, d) => {
+      if (!d) return
+      row.sort((a, b) => {
+        const bary = (n) => {
+          const p = parents[n.key]
+          return p.length ? p.reduce((s, k) => s + (index[k] ?? 0), 0) / p.length : 0
+        }
+        return bary(a) - bary(b)
+      })
+      row.forEach((n, i) => {
+        index[n.key] = i
+      })
+    })
+    return layers
+  }
+  const LAYERS = layout()
+  const BY_KEY = {}
+  LAYERS.forEach((row) =>
+    row.forEach((n) => {
+      BY_KEY[n.key] = n
+    }),
+  )
 
-const SVG = document.getElementById('stage');
-const NS = 'http://www.w3.org/2000/svg';
-const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const SVG = document.getElementById('stage')
+  const NS = 'http://www.w3.org/2000/svg'
+  const el = (n, a) => {
+    const e = document.createElementNS(NS, n)
+    for (const k in a) e.setAttribute(k, a[k])
+    return e
+  }
 
-const TOP = 250, GAP_Y = 155, NW = 132, NH = 64;
-const pos = {};
-LAYERS.forEach((row, d) => row.forEach((n, i) => {
-  pos[n.key] = { x: 280 + (i - (row.length - 1) / 2) * 148, y: TOP + d * GAP_Y };
-}));
-const EDGE = { complete:'#ffcc4d', in_progress:'#f59e2c', available:'rgba(232,230,245,.22)', locked:'rgba(232,230,245,.10)' };
-EDGES.forEach(([a,b]) => {
-  const p = pos[a], q = pos[b], done = BY_KEY[a].state === 'complete';
-  const my = (p.y + NH/2 + q.y - NH/2) / 2;
-  SVG.appendChild(el('path', {
-    d:`M${p.x} ${p.y+NH/2} C ${p.x} ${my}, ${q.x} ${my}, ${q.x} ${q.y-NH/2}`,
-    fill:'none', stroke: done ? EDGE.complete : EDGE.locked,
-    'stroke-width': done ? 2 : 1.5, 'stroke-linecap':'round', opacity: done ? .55 : 1 }));
-});
-const FILL = { complete:'rgba(47,158,99,.30)', in_progress:'rgba(245,158,44,.20)', available:'rgba(25,22,52,.62)', locked:'rgba(25,22,52,.38)' };
-const EDGEC = { complete:'rgba(255,204,77,.55)', in_progress:'rgba(245,158,44,.65)', available:'rgba(77,180,255,.55)', locked:'rgba(232,230,245,.10)' };
-const TEXT = { complete:'#e8e6f5', in_progress:'#e8e6f5', available:'#e8e6f5', locked:'#6f6d90' };
-LAYERS.flat().forEach(n => {
-  const p = pos[n.key];
-  SVG.appendChild(el('rect', { x:p.x-NW/2, y:p.y-NH/2, width:NW, height:NH, rx:17,
-    fill:FILL[n.state], stroke:EDGEC[n.state], 'stroke-width':1 }));
-  const words = n.title.split(' ');
-  words.forEach((w, i) => {
-    const t = el('text', { x:p.x, y:p.y + (words.length===1 ? 6 : i*18 - 4), 'text-anchor':'middle',
-      'font-size':15, 'font-weight':600, fill:TEXT[n.state],
-      'font-family':'-apple-system, SF Pro Text, Helvetica Neue, sans-serif' });
-    t.textContent = w; SVG.appendChild(t);
-  });
-  if (n.state === 'complete') SVG.appendChild(el('circle', { cx:p.x+NW/2-13, cy:p.y-NH/2+13, r:4.5, fill:'#ffcc4d' }));
-  if (n.state === 'in_progress') SVG.appendChild(el('circle', { cx:p.x+NW/2-13, cy:p.y-NH/2+13, r:4.5, fill:'#f59e2c' }));
-});
-
+  const TOP = 250,
+    GAP_Y = 155,
+    NW = 132,
+    NH = 64
+  const pos = {}
+  LAYERS.forEach((row, d) =>
+    row.forEach((n, i) => {
+      pos[n.key] = { x: 280 + (i - (row.length - 1) / 2) * 148, y: TOP + d * GAP_Y }
+    }),
+  )
+  const EDGE = {
+    complete: '#ffcc4d',
+    in_progress: '#f59e2c',
+    available: 'rgba(232,230,245,.22)',
+    locked: 'rgba(232,230,245,.10)',
+  }
+  EDGES.forEach(([a, b]) => {
+    const p = pos[a],
+      q = pos[b],
+      done = BY_KEY[a].state === 'complete'
+    const my = (p.y + NH / 2 + q.y - NH / 2) / 2
+    SVG.appendChild(
+      el('path', {
+        d: `M${p.x} ${p.y + NH / 2} C ${p.x} ${my}, ${q.x} ${my}, ${q.x} ${q.y - NH / 2}`,
+        fill: 'none',
+        stroke: done ? EDGE.complete : EDGE.locked,
+        'stroke-width': done ? 2 : 1.5,
+        'stroke-linecap': 'round',
+        opacity: done ? 0.55 : 1,
+      }),
+    )
+  })
+  const FILL = {
+    complete: 'rgba(47,158,99,.30)',
+    in_progress: 'rgba(245,158,44,.20)',
+    available: 'rgba(25,22,52,.62)',
+    locked: 'rgba(25,22,52,.38)',
+  }
+  const EDGEC = {
+    complete: 'rgba(255,204,77,.55)',
+    in_progress: 'rgba(245,158,44,.65)',
+    available: 'rgba(77,180,255,.55)',
+    locked: 'rgba(232,230,245,.10)',
+  }
+  const TEXT = {
+    complete: '#e8e6f5',
+    in_progress: '#e8e6f5',
+    available: '#e8e6f5',
+    locked: '#6f6d90',
+  }
+  LAYERS.flat().forEach((n) => {
+    const p = pos[n.key]
+    SVG.appendChild(
+      el('rect', {
+        x: p.x - NW / 2,
+        y: p.y - NH / 2,
+        width: NW,
+        height: NH,
+        rx: 17,
+        fill: FILL[n.state],
+        stroke: EDGEC[n.state],
+        'stroke-width': 1,
+      }),
+    )
+    const words = n.title.split(' ')
+    words.forEach((w, i) => {
+      const t = el('text', {
+        x: p.x,
+        y: p.y + (words.length === 1 ? 6 : i * 18 - 4),
+        'text-anchor': 'middle',
+        'font-size': 15,
+        'font-weight': 600,
+        fill: TEXT[n.state],
+        'font-family': '-apple-system, SF Pro Text, Helvetica Neue, sans-serif',
+      })
+      t.textContent = w
+      SVG.appendChild(t)
+    })
+    if (n.state === 'complete')
+      SVG.appendChild(
+        el('circle', { cx: p.x + NW / 2 - 13, cy: p.y - NH / 2 + 13, r: 4.5, fill: '#ffcc4d' }),
+      )
+    if (n.state === 'in_progress')
+      SVG.appendChild(
+        el('circle', { cx: p.x + NW / 2 - 13, cy: p.y - NH / 2 + 13, r: 4.5, fill: '#f59e2c' }),
+      )
+  })
 </script>

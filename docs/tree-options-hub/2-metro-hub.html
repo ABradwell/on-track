@@ -1,232 +1,515 @@
-<!doctype html><meta charset="utf-8"><title>Metro hub</title>
+<!doctype html><meta charset="utf-8" /><title>Metro hub</title>
 <style>
-* { margin:0; padding:0; box-sizing:border-box; }
-body { background:#0b0a13; }
-.phone { position:relative; width:390px; height:844px; overflow:hidden;
-         font-family:-apple-system,'SF Pro Text','Helvetica Neue',sans-serif;
-         -webkit-font-smoothing:antialiased; }
-.phone > canvas.sky { position:absolute; inset:0; }
-.hdr { position:absolute; left:24px; right:24px; top:52px; z-index:3; display:flex;
-       align-items:baseline; justify-content:space-between; }
-.hdr h1 { font-size:22px; font-weight:600; color:#e8e6f5; letter-spacing:-.5px; }
-.hdr a { font-size:14px; font-weight:500; color:#4db4ff; text-decoration:none; }
-.bar { position:absolute; left:24px; right:24px; top:92px; z-index:3; }
-.bar .track { height:6px; border-radius:3px; background:rgba(232,230,245,.10); overflow:hidden; }
-.bar .fill { height:100%; width:21%; border-radius:3px; background:#ffcc4d; }
-.bar .meta { margin-top:8px; font-size:13px; color:#A8A5C8; }
-.stage { position:absolute; inset:0; z-index:2; }
-.key { position:absolute; left:24px; bottom:26px; z-index:3; display:flex; flex-wrap:wrap; gap:8px 14px; }
-.key span { font-size:11px; font-weight:500; color:#A8A5C8; display:flex; align-items:center; gap:6px; }
-.key i { width:14px; height:3px; border-radius:2px; display:block; }
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  body {
+    background: #0b0a13;
+  }
+  .phone {
+    position: relative;
+    width: 390px;
+    height: 844px;
+    overflow: hidden;
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .phone > canvas.sky {
+    position: absolute;
+    inset: 0;
+  }
+  .hdr {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    top: 52px;
+    z-index: 3;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .hdr h1 {
+    font-size: 22px;
+    font-weight: 600;
+    color: #e8e6f5;
+    letter-spacing: -0.5px;
+  }
+  .hdr a {
+    font-size: 14px;
+    font-weight: 500;
+    color: #4db4ff;
+    text-decoration: none;
+  }
+  .bar {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    top: 92px;
+    z-index: 3;
+  }
+  .bar .track {
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(232, 230, 245, 0.1);
+    overflow: hidden;
+  }
+  .bar .fill {
+    height: 100%;
+    width: 21%;
+    border-radius: 3px;
+    background: #ffcc4d;
+  }
+  .bar .meta {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #a8a5c8;
+  }
+  .stage {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+  }
+  .key {
+    position: absolute;
+    left: 24px;
+    bottom: 26px;
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+  .key span {
+    font-size: 11px;
+    font-weight: 500;
+    color: #a8a5c8;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .key i {
+    width: 14px;
+    height: 3px;
+    border-radius: 2px;
+    display: block;
+  }
 </style>
 <div class="phone">
   <canvas class="sky" id="sky"></canvas>
   <svg class="stage" id="stage" viewBox="0 0 560 1212"></svg>
-  <div class="hdr"><h1>Jewellery Making</h1><a>Back</a></div>
-  <div class="bar"><div class="track"><div class="fill"></div></div>
-    <div class="meta">3 of 14 &middot; 48 of 348 XP</div></div>
+  <div class="hdr">
+    <h1>Jewellery Making</h1>
+    <a>Back</a>
+  </div>
+  <div class="bar">
+    <div class="track"><div class="fill"></div></div>
+    <div class="meta">3 of 14 &middot; 48 of 348 XP</div>
+  </div>
   <div class="key">
-  <span><i style="background:#4db4ff"></i>Metals</span>
-  <span><i style="background:#57c26a"></i>Cutting</span>
-  <span><i style="background:#f59e2c"></i>Joining</span>
-  <span><i style="background:#f06a9b"></i>Setting</span>
-  <span><i style="background:#a26bf0"></i>Casting</span>
-</div>
+    <span><i style="background: #4db4ff"></i>Metals</span>
+    <span><i style="background: #57c26a"></i>Cutting</span>
+    <span><i style="background: #f59e2c"></i>Joining</span>
+    <span><i style="background: #f06a9b"></i>Setting</span>
+    <span><i style="background: #a26bf0"></i>Casting</span>
+  </div>
 </div>
 <script>
-const PAL = {
-  void:'#0b0a13', ink:'#191634', slate:'#2b2a45', steel:'#5A5878',
-  mist:'#A8A5C8', bone:'#e8e6f5', gold:'#ffcc4d', amber:'#f59e2c',
-  ember:'#FF6F5E', moss:'#57c26a', jade:'#2f9e63', sky:'#4db4ff'
-};
-const SKY = {
-  stops: ['#0B0A13','#141232','#1E1B44','#2E2456','#8A4A3C'],
-  positions: [0, 0.45, 0.75, 0.92, 1]
-};
-const CELL = 4, TREAD = 8;
-const BAYER = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
-const DITHER_AT = [0.24,0.41,0.57,0.72,0.86], DITHER_ROWS = 10;
-
-function lcg(seed){ let s = seed>>>0; return () => { s = (Math.imul(s,1664525)+1013904223)>>>0; return s/0x100000000; }; }
-function mixHex(a,b,t){
-  const ch=(h,i)=>parseInt(h.slice(i,i+2),16);
-  return '#'+[1,3,5].map(i=>Math.round(ch(a,i)+(ch(b,i)-ch(a,i))*t).toString(16).padStart(2,'0')).join('');
-}
-function sampleSky(t){
-  const c=Math.min(1,Math.max(0,t)); let i=0;
-  while(i<SKY.positions.length-2 && c>SKY.positions[i+1]) i++;
-  const f0=SKY.positions[i], f1=SKY.positions[i+1];
-  return mixHex(SKY.stops[i], SKY.stops[i+1], f1===f0?0:(c-f0)/(f1-f0));
-}
-function ridgeProfile(rand, columns, min, max){
-  const spacing=6, n=Math.ceil(columns/spacing)+2;
-  const ctrl=Array.from({length:n},()=>min+rand()*(max-min)); const out=[];
-  for(let i=0;i<columns;i++){
-    const t=i/spacing, k=Math.floor(t), f=t-k, s=f*f*(3-2*f);
-    out.push(Math.round((ctrl[k]+(ctrl[k+1]-ctrl[k])*s)/TREAD)*TREAD);
+  const PAL = {
+    void: '#0b0a13',
+    ink: '#191634',
+    slate: '#2b2a45',
+    steel: '#5A5878',
+    mist: '#A8A5C8',
+    bone: '#e8e6f5',
+    gold: '#ffcc4d',
+    amber: '#f59e2c',
+    ember: '#FF6F5E',
+    moss: '#57c26a',
+    jade: '#2f9e63',
+    sky: '#4db4ff',
   }
-  return out;
-}
-/* Ported verbatim from apps/mobile/src/canvas/SkyBackdrop.tsx, same seed and
-   the same order of rand() calls, so this is the real background. */
-function renderSky(canvas, width, height){
-  const dpr = window.devicePixelRatio || 1;
-  canvas.width = width*dpr; canvas.height = height*dpr;
-  canvas.style.width = width+'px'; canvas.style.height = height+'px';
-  const g = canvas.getContext('2d'); g.scale(dpr,dpr);
-  const rand = lcg(0x0b0a13);
-  const R=(x,y,w,h)=>g.fillRect(Math.round(x),Math.round(y),w,h);
-
-  const grad = g.createLinearGradient(0,0,0,height);
-  SKY.stops.forEach((c,i)=>grad.addColorStop(SKY.positions[i], c));
-  g.fillStyle = grad; g.fillRect(0,0,width,height);
-
-  const columns = Math.ceil(width/TREAD);
-  const heights = ridgeProfile(rand, columns, height*0.87, height*0.93);
-  const heightAt = x => heights[Math.min(columns-1, Math.max(0, Math.floor(x/TREAD)))];
-
-  const canopy=[];
-  for(let x=-CELL; x<width+CELL; x+=CELL*5){
-    if(rand()>0.55) continue;
-    const base=heightAt(x)+CELL*3, rows=7+Math.floor(rand()*4);
-    for(let r=0;r<rows;r++){ const w=(r*2+1)*CELL; canopy.push([x-w/2+CELL/2, base-(rows-r)*CELL, w, CELL]); }
+  const SKY = {
+    stops: ['#0B0A13', '#141232', '#1E1B44', '#2E2456', '#8A4A3C'],
+    positions: [0, 0.45, 0.75, 0.92, 1],
   }
-  const windows=[]; const townX=width*0.62;
-  for(let i=0;i<8;i++){ const x=townX+(rand()-0.5)*120; windows.push([x, heightAt(x)+CELL*2+Math.floor(rand()*6)*CELL, CELL, CELL]); }
-  const mkStars = n => { const a=[]; for(let i=0;i<n;i++) a.push([rand()*width, height*0.62*Math.pow(rand(),2), 2, 2]); return a; };
-  const sf=mkStars(60), sm=mkStars(30), sb=mkStars(10);
+  const CELL = 4,
+    TREAD = 8
+  const BAYER = [
+    [0, 8, 2, 10],
+    [12, 4, 14, 6],
+    [3, 11, 1, 9],
+    [15, 7, 13, 5],
+  ]
+  const DITHER_AT = [0.24, 0.41, 0.57, 0.72, 0.86],
+    DITHER_ROWS = 10
 
-  for(const p of DITHER_AT){
-    g.fillStyle = sampleSky(p-0.04);
-    const top = Math.round(height*p/CELL)*CELL;
-    for(let r=0;r<DITHER_ROWS;r++){
-      const d = 0.85*(1-r/(DITHER_ROWS-1));
-      for(let c=0;c*CELL<width;c++){ if(BAYER[r%4][c%4]/16 >= d) continue; R(c*CELL, top+r*CELL, CELL, CELL); }
+  function lcg(seed) {
+    let s = seed >>> 0
+    return () => {
+      s = (Math.imul(s, 1664525) + 1013904223) >>> 0
+      return s / 0x100000000
     }
   }
-  const paint=(list,color,alpha)=>{ g.globalAlpha=alpha; g.fillStyle=color; list.forEach(r=>R(...r)); g.globalAlpha=1; };
-  paint(sf, PAL.bone, 0.14); paint(sm, PAL.bone, 0.30); paint(sb, PAL.bone, 0.60);
-  paint(canopy, PAL.moss, 0.22);
-  g.globalAlpha=1; g.fillStyle=PAL.void;
-  for(let i=0;i<columns;i++) R(i*TREAD, heights[i], TREAD, height-heights[i]+TREAD);
-  paint(windows, PAL.amber, 0.60);
-}
+  function mixHex(a, b, t) {
+    const ch = (h, i) => parseInt(h.slice(i, i + 2), 16)
+    return (
+      '#' +
+      [1, 3, 5]
+        .map((i) =>
+          Math.round(ch(a, i) + (ch(b, i) - ch(a, i)) * t)
+            .toString(16)
+            .padStart(2, '0'),
+        )
+        .join('')
+    )
+  }
+  function sampleSky(t) {
+    const c = Math.min(1, Math.max(0, t))
+    let i = 0
+    while (i < SKY.positions.length - 2 && c > SKY.positions[i + 1]) i++
+    const f0 = SKY.positions[i],
+      f1 = SKY.positions[i + 1]
+    return mixHex(SKY.stops[i], SKY.stops[i + 1], f1 === f0 ? 0 : (c - f0) / (f1 - f0))
+  }
+  function ridgeProfile(rand, columns, min, max) {
+    const spacing = 6,
+      n = Math.ceil(columns / spacing) + 2
+    const ctrl = Array.from({ length: n }, () => min + rand() * (max - min))
+    const out = []
+    for (let i = 0; i < columns; i++) {
+      const t = i / spacing,
+        k = Math.floor(t),
+        f = t - k,
+        s = f * f * (3 - 2 * f)
+      out.push(Math.round((ctrl[k] + (ctrl[k + 1] - ctrl[k]) * s) / TREAD) * TREAD)
+    }
+    return out
+  }
+  /* Ported verbatim from apps/mobile/src/canvas/SkyBackdrop.tsx, same seed and
+   the same order of rand() calls, so this is the real background. */
+  function renderSky(canvas, width, height) {
+    const dpr = window.devicePixelRatio || 1
+    canvas.width = width * dpr
+    canvas.height = height * dpr
+    canvas.style.width = width + 'px'
+    canvas.style.height = height + 'px'
+    const g = canvas.getContext('2d')
+    g.scale(dpr, dpr)
+    const rand = lcg(0x0b0a13)
+    const R = (x, y, w, h) => g.fillRect(Math.round(x), Math.round(y), w, h)
 
-renderSky(document.getElementById('sky'), 390, 844);
+    const grad = g.createLinearGradient(0, 0, 0, height)
+    SKY.stops.forEach((c, i) => grad.addColorStop(SKY.positions[i], c))
+    g.fillStyle = grad
+    g.fillRect(0, 0, width, height)
 
-const CX = 280, CY = 560;
+    const columns = Math.ceil(width / TREAD)
+    const heights = ridgeProfile(rand, columns, height * 0.87, height * 0.93)
+    const heightAt = (x) => heights[Math.min(columns - 1, Math.max(0, Math.floor(x / TREAD)))]
 
-/* Five named routes off one hub, each in its own colour.
- *
- * A line is a list of EDGES, not a list of nodes, and that distinction is the
- * whole correctness of the map: the Casting spur leaves Metal Types and the
- * Setting line leaves Soldering, so drawing either of them from the hub would
- * assert a prerequisite that does not exist. Everything here is a real edge
- * from packages/core/src/graph/templates.ts.
- *
- * Angles are clockwise from twelve. Lines that share an interchange are placed
- * next to each other, so the link between them is short: Cutting sits between
- * Metals and Joining because Soldering needs Metals and Sawing, and Filigree
- * needs Soldering and Filing.
- */
-const AT = {
-  safety:[0,0], metals:[300,92], annealing:[300,168], forming:[300,246],
-  casting:[240,166], sawing:[0,92], filing:[0,168], finishing:[0,250],
-  soldering:[60,166], 'ring-sizing':[60,246], filigree:[28,248],
-  'stone-setting':[120,166], bezel:[108,228], prong:[141,240],
-};
-const LINES = [
-  { key:'metals',  name:'Metals',  colour:'#4db4ff',
-    edges:[['safety','metals'],['metals','annealing'],['annealing','forming']] },
-  { key:'cutting', name:'Cutting', colour:'#57c26a',
-    edges:[['safety','sawing'],['sawing','filing'],['filing','finishing']] },
-  { key:'joining', name:'Joining', colour:'#f59e2c',
-    edges:[['metals','soldering'],['soldering','ring-sizing']] },
-  { key:'setting', name:'Setting', colour:'#f06a9b',
-    edges:[['soldering','stone-setting'],['stone-setting','bezel'],['stone-setting','prong']] },
-  { key:'casting', name:'Casting', colour:'#a26bf0',
-    edges:[['metals','casting']] },
-];
+    const canopy = []
+    for (let x = -CELL; x < width + CELL; x += CELL * 5) {
+      if (rand() > 0.55) continue
+      const base = heightAt(x) + CELL * 3,
+        rows = 7 + Math.floor(rand() * 4)
+      for (let r = 0; r < rows; r++) {
+        const w = (r * 2 + 1) * CELL
+        canopy.push([x - w / 2 + CELL / 2, base - (rows - r) * CELL, w, CELL])
+      }
+    }
+    const windows = []
+    const townX = width * 0.62
+    for (let i = 0; i < 8; i++) {
+      const x = townX + (rand() - 0.5) * 120
+      windows.push([x, heightAt(x) + CELL * 2 + Math.floor(rand() * 6) * CELL, CELL, CELL])
+    }
+    const mkStars = (n) => {
+      const a = []
+      for (let i = 0; i < n; i++)
+        a.push([rand() * width, height * 0.62 * Math.pow(rand(), 2), 2, 2])
+      return a
+    }
+    const sf = mkStars(60),
+      sm = mkStars(30),
+      sb = mkStars(10)
 
-const STATE = {
-  safety:'complete', metals:'complete', sawing:'complete', filing:'in_progress',
-  annealing:'available', soldering:'available', casting:'available',
-  forming:'locked', 'ring-sizing':'locked', 'stone-setting':'locked',
-  bezel:'locked', prong:'locked', filigree:'locked', finishing:'locked',
-};
-const TITLE = {
-  safety:'Bench Safety', metals:'Metal Types', sawing:'Sawing', filing:'Filing',
-  annealing:'Annealing', soldering:'Soldering', casting:'Casting', forming:'Forming',
-  'ring-sizing':'Ring Sizing', 'stone-setting':'Stone Setting', bezel:'Bezel Setting',
-  prong:'Prong Setting', filigree:'Filigree', finishing:'Polishing',
-};
-/* The real 15 edges from packages/core/src/graph/templates.ts. */
-const EDGES = [
-  ['safety','metals'],['safety','sawing'],['sawing','filing'],['filing','finishing'],
-  ['metals','annealing'],['metals','soldering'],['sawing','soldering'],['metals','casting'],
-  ['annealing','forming'],['soldering','ring-sizing'],['soldering','stone-setting'],
-  ['stone-setting','bezel'],['stone-setting','prong'],['soldering','filigree'],['filing','filigree'],
-];
+    for (const p of DITHER_AT) {
+      g.fillStyle = sampleSky(p - 0.04)
+      const top = Math.round((height * p) / CELL) * CELL
+      for (let r = 0; r < DITHER_ROWS; r++) {
+        const d = 0.85 * (1 - r / (DITHER_ROWS - 1))
+        for (let c = 0; c * CELL < width; c++) {
+          if (BAYER[r % 4][c % 4] / 16 >= d) continue
+          R(c * CELL, top + r * CELL, CELL, CELL)
+        }
+      }
+    }
+    const paint = (list, color, alpha) => {
+      g.globalAlpha = alpha
+      g.fillStyle = color
+      list.forEach((r) => R(...r))
+      g.globalAlpha = 1
+    }
+    paint(sf, PAL.bone, 0.14)
+    paint(sm, PAL.bone, 0.3)
+    paint(sb, PAL.bone, 0.6)
+    paint(canopy, PAL.moss, 0.22)
+    g.globalAlpha = 1
+    g.fillStyle = PAL.void
+    for (let i = 0; i < columns; i++) R(i * TREAD, heights[i], TREAD, height - heights[i] + TREAD)
+    paint(windows, PAL.amber, 0.6)
+  }
 
-const polar = (deg, r) => ({ x: CX + r * Math.sin(deg*Math.PI/180), y: CY - r * Math.cos(deg*Math.PI/180) });
-const pos = {};
-Object.entries(AT).forEach(([k,[a,r]]) => { pos[k] = polar(a,r); });
-const lineOf = {};
-LINES.forEach(L => L.edges.forEach(([,b]) => { lineOf[b] ||= L; }));
+  renderSky(document.getElementById('sky'), 390, 844)
 
-/* A node fed by two different routes is an interchange, and a transit map draws
+  const CX = 280,
+    CY = 560
+
+  /* Five named routes off one hub, each in its own colour.
+   *
+   * A line is a list of EDGES, not a list of nodes, and that distinction is the
+   * whole correctness of the map: the Casting spur leaves Metal Types and the
+   * Setting line leaves Soldering, so drawing either of them from the hub would
+   * assert a prerequisite that does not exist. Everything here is a real edge
+   * from packages/core/src/graph/templates.ts.
+   *
+   * Angles are clockwise from twelve. Lines that share an interchange are placed
+   * next to each other, so the link between them is short: Cutting sits between
+   * Metals and Joining because Soldering needs Metals and Sawing, and Filigree
+   * needs Soldering and Filing.
+   */
+  const AT = {
+    safety: [0, 0],
+    metals: [300, 92],
+    annealing: [300, 168],
+    forming: [300, 246],
+    casting: [240, 166],
+    sawing: [0, 92],
+    filing: [0, 168],
+    finishing: [0, 250],
+    soldering: [60, 166],
+    'ring-sizing': [60, 246],
+    filigree: [28, 248],
+    'stone-setting': [120, 166],
+    bezel: [108, 228],
+    prong: [141, 240],
+  }
+  const LINES = [
+    {
+      key: 'metals',
+      name: 'Metals',
+      colour: '#4db4ff',
+      edges: [
+        ['safety', 'metals'],
+        ['metals', 'annealing'],
+        ['annealing', 'forming'],
+      ],
+    },
+    {
+      key: 'cutting',
+      name: 'Cutting',
+      colour: '#57c26a',
+      edges: [
+        ['safety', 'sawing'],
+        ['sawing', 'filing'],
+        ['filing', 'finishing'],
+      ],
+    },
+    {
+      key: 'joining',
+      name: 'Joining',
+      colour: '#f59e2c',
+      edges: [
+        ['metals', 'soldering'],
+        ['soldering', 'ring-sizing'],
+      ],
+    },
+    {
+      key: 'setting',
+      name: 'Setting',
+      colour: '#f06a9b',
+      edges: [
+        ['soldering', 'stone-setting'],
+        ['stone-setting', 'bezel'],
+        ['stone-setting', 'prong'],
+      ],
+    },
+    { key: 'casting', name: 'Casting', colour: '#a26bf0', edges: [['metals', 'casting']] },
+  ]
+
+  const STATE = {
+    safety: 'complete',
+    metals: 'complete',
+    sawing: 'complete',
+    filing: 'in_progress',
+    annealing: 'available',
+    soldering: 'available',
+    casting: 'available',
+    forming: 'locked',
+    'ring-sizing': 'locked',
+    'stone-setting': 'locked',
+    bezel: 'locked',
+    prong: 'locked',
+    filigree: 'locked',
+    finishing: 'locked',
+  }
+  const TITLE = {
+    safety: 'Bench Safety',
+    metals: 'Metal Types',
+    sawing: 'Sawing',
+    filing: 'Filing',
+    annealing: 'Annealing',
+    soldering: 'Soldering',
+    casting: 'Casting',
+    forming: 'Forming',
+    'ring-sizing': 'Ring Sizing',
+    'stone-setting': 'Stone Setting',
+    bezel: 'Bezel Setting',
+    prong: 'Prong Setting',
+    filigree: 'Filigree',
+    finishing: 'Polishing',
+  }
+  /* The real 15 edges from packages/core/src/graph/templates.ts. */
+  const EDGES = [
+    ['safety', 'metals'],
+    ['safety', 'sawing'],
+    ['sawing', 'filing'],
+    ['filing', 'finishing'],
+    ['metals', 'annealing'],
+    ['metals', 'soldering'],
+    ['sawing', 'soldering'],
+    ['metals', 'casting'],
+    ['annealing', 'forming'],
+    ['soldering', 'ring-sizing'],
+    ['soldering', 'stone-setting'],
+    ['stone-setting', 'bezel'],
+    ['stone-setting', 'prong'],
+    ['soldering', 'filigree'],
+    ['filing', 'filigree'],
+  ]
+
+  const polar = (deg, r) => ({
+    x: CX + r * Math.sin((deg * Math.PI) / 180),
+    y: CY - r * Math.cos((deg * Math.PI) / 180),
+  })
+  const pos = {}
+  Object.entries(AT).forEach(([k, [a, r]]) => {
+    pos[k] = polar(a, r)
+  })
+  const lineOf = {}
+  LINES.forEach((L) =>
+    L.edges.forEach(([, b]) => {
+      lineOf[b] ||= L
+    }),
+  )
+
+  /* A node fed by two different routes is an interchange, and a transit map draws
    those differently on purpose: it is where you change lines. */
-const parents = {};
-EDGES.forEach(([a,b]) => (parents[b] ||= []).push(a));
-const isInterchange = k => (parents[k] || []).length > 1;
+  const parents = {}
+  EDGES.forEach(([a, b]) => (parents[b] ||= []).push(a))
+  const isInterchange = (k) => (parents[k] || []).length > 1
 
-/* Edges that run along a line get its colour; the rest are the connectors that
+  /* Edges that run along a line get its colour; the rest are the connectors that
    make this a graph rather than five separate branches. */
-const onLine = new Set();
-LINES.forEach(L => L.edges.forEach(([a,b]) => onLine.add(a + '>' + b)));
-const STATE_MARK = { complete:'#ffcc4d', in_progress:'#f59e2c', available:'#4db4ff', locked:'#5A5878' };
-const TEXT = { complete:'#e8e6f5', in_progress:'#e8e6f5', available:'#c9c6e4', locked:'#6f6d90' };
-const dim = k => STATE[k] === 'locked' ? .30 : 1;
+  const onLine = new Set()
+  LINES.forEach((L) => L.edges.forEach(([a, b]) => onLine.add(a + '>' + b)))
+  const STATE_MARK = {
+    complete: '#ffcc4d',
+    in_progress: '#f59e2c',
+    available: '#4db4ff',
+    locked: '#5A5878',
+  }
+  const TEXT = {
+    complete: '#e8e6f5',
+    in_progress: '#e8e6f5',
+    available: '#c9c6e4',
+    locked: '#6f6d90',
+  }
+  const dim = (k) => (STATE[k] === 'locked' ? 0.3 : 1)
 
-const SVG = document.getElementById('stage');
-const NS = 'http://www.w3.org/2000/svg';
-const el = (n,a) => { const e = document.createElementNS(NS,n); for (const k in a) e.setAttribute(k,a[k]); return e; };
-const label = (k, dy) => {
-  const p = pos[k];
-  const t = el('text', { x:p.x, y:p.y+dy, 'text-anchor':'middle', 'font-size':15,
-    'font-weight': STATE[k]==='locked' ? 400 : 600, fill:TEXT[STATE[k]],
-    'font-family':'-apple-system, SF Pro Text, Helvetica Neue, sans-serif' });
-  t.textContent = TITLE[k]; SVG.appendChild(t);
-};
+  const SVG = document.getElementById('stage')
+  const NS = 'http://www.w3.org/2000/svg'
+  const el = (n, a) => {
+    const e = document.createElementNS(NS, n)
+    for (const k in a) e.setAttribute(k, a[k])
+    return e
+  }
+  const label = (k, dy) => {
+    const p = pos[k]
+    const t = el('text', {
+      x: p.x,
+      y: p.y + dy,
+      'text-anchor': 'middle',
+      'font-size': 15,
+      'font-weight': STATE[k] === 'locked' ? 400 : 600,
+      fill: TEXT[STATE[k]],
+      'font-family': '-apple-system, SF Pro Text, Helvetica Neue, sans-serif',
+    })
+    t.textContent = TITLE[k]
+    SVG.appendChild(t)
+  }
 
-/* 45-degree dog-legs instead of straight spokes: the segment leaves the hub
+  /* 45-degree dog-legs instead of straight spokes: the segment leaves the hub
    vertically, turns once, and arrives square. It is the move that makes a
    transit map readable, and it also spaces the stations more evenly. */
-function dogleg(p, q) {
-  const dx = q.x - p.x, dy = q.y - p.y, s = Math.sign(dx) || 1;
-  const run = Math.min(Math.abs(dx), Math.abs(dy));
-  const mid = { x: q.x - s*0, y: p.y + Math.sign(dy) * (Math.abs(dy) - run) };
-  return `M${p.x} ${p.y} L ${p.x} ${mid.y} L ${q.x} ${q.y}`;
-}
-LINES.forEach(L => L.edges.forEach(([a,b]) => {
-  SVG.appendChild(el('path', { d:dogleg(pos[a], pos[b]), fill:'none', stroke:L.colour,
-    'stroke-width':8, 'stroke-linecap':'round', 'stroke-linejoin':'round',
-    opacity: STATE[b]==='locked' ? .30 : .85 }));
-}));
-EDGES.filter(([a,b]) => !onLine.has(a+'>'+b)).forEach(([a,b]) => {
-  SVG.appendChild(el('path', { d:dogleg(pos[a], pos[b]), fill:'none', stroke:'#e8e6f5',
-    'stroke-width':2, opacity:.14, 'stroke-linejoin':'round' }));
-});
-Object.keys(TITLE).forEach(k => {
-  const p = pos[k], L = lineOf[k], hub = k === 'safety';
-  const col = hub ? '#ffcc4d' : (L ? L.colour : '#5A5878');
-  const r = hub ? 22 : 12;
-  SVG.appendChild(el('circle', { cx:p.x, cy:p.y, r:r+3, fill:'#0b0a13', opacity:.92 }));
-  SVG.appendChild(el('circle', { cx:p.x, cy:p.y, r, fill: STATE[k]==='locked' ? '#161334' : col,
-    stroke:col, 'stroke-width':4, opacity: STATE[k]==='locked' ? .45 : 1 }));
-  if (isInterchange(k)) SVG.appendChild(el('circle', { cx:p.x, cy:p.y, r:r-6, fill:'#0b0a13' }));
-  if (STATE[k]==='in_progress') SVG.appendChild(el('circle', { cx:p.x, cy:p.y, r:5, fill:'#f59e2c' }));
-  label(k, hub ? 44 : 34);
-});
-
+  function dogleg(p, q) {
+    const dx = q.x - p.x,
+      dy = q.y - p.y,
+      s = Math.sign(dx) || 1
+    const run = Math.min(Math.abs(dx), Math.abs(dy))
+    const mid = { x: q.x - s * 0, y: p.y + Math.sign(dy) * (Math.abs(dy) - run) }
+    return `M${p.x} ${p.y} L ${p.x} ${mid.y} L ${q.x} ${q.y}`
+  }
+  LINES.forEach((L) =>
+    L.edges.forEach(([a, b]) => {
+      SVG.appendChild(
+        el('path', {
+          d: dogleg(pos[a], pos[b]),
+          fill: 'none',
+          stroke: L.colour,
+          'stroke-width': 8,
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round',
+          opacity: STATE[b] === 'locked' ? 0.3 : 0.85,
+        }),
+      )
+    }),
+  )
+  EDGES.filter(([a, b]) => !onLine.has(a + '>' + b)).forEach(([a, b]) => {
+    SVG.appendChild(
+      el('path', {
+        d: dogleg(pos[a], pos[b]),
+        fill: 'none',
+        stroke: '#e8e6f5',
+        'stroke-width': 2,
+        opacity: 0.14,
+        'stroke-linejoin': 'round',
+      }),
+    )
+  })
+  Object.keys(TITLE).forEach((k) => {
+    const p = pos[k],
+      L = lineOf[k],
+      hub = k === 'safety'
+    const col = hub ? '#ffcc4d' : L ? L.colour : '#5A5878'
+    const r = hub ? 22 : 12
+    SVG.appendChild(el('circle', { cx: p.x, cy: p.y, r: r + 3, fill: '#0b0a13', opacity: 0.92 }))
+    SVG.appendChild(
+      el('circle', {
+        cx: p.x,
+        cy: p.y,
+        r,
+        fill: STATE[k] === 'locked' ? '#161334' : col,
+        stroke: col,
+        'stroke-width': 4,
+        opacity: STATE[k] === 'locked' ? 0.45 : 1,
+      }),
+    )
+    if (isInterchange(k))
+      SVG.appendChild(el('circle', { cx: p.x, cy: p.y, r: r - 6, fill: '#0b0a13' }))
+    if (STATE[k] === 'in_progress')
+      SVG.appendChild(el('circle', { cx: p.x, cy: p.y, r: 5, fill: '#f59e2c' }))
+    label(k, hub ? 44 : 34)
+  })
 </script>
