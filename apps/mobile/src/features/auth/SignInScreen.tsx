@@ -27,7 +27,7 @@ export function SignInScreen() {
 
   return (
     <View
-      className="flex-1 justify-center bg-void px-6"
+      className="flex-1 justify-center px-6"
       style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}
     >
       <View className="mb-10 items-center">

@@ -62,7 +62,7 @@ export default function TreeScreen() {
   )
 
   return (
-    <View className="flex-1 bg-void" style={{ paddingTop: insets.top }}>
+    <View className="flex-1" style={{ paddingTop: insets.top }}>
       <View className="flex-row items-center justify-between px-4 py-3">
         <View className="flex-1 pr-3">
           <PixelText variant="heading">Skill tree</PixelText>

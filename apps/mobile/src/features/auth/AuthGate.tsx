@@ -21,7 +21,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   if (loading) {
     return (
-      <View className="flex-1 items-center justify-center bg-void px-6">
+      <View className="flex-1 items-center justify-center px-6">
         <PixelPanel tone="wash">
           <PixelText variant="heading">LOADING…</PixelText>
         </PixelPanel>

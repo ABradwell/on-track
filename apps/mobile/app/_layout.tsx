@@ -7,9 +7,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { SplashScreen, Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
+import { View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 
+import { SkyBackdrop } from '@/canvas/SkyBackdrop'
 import { AuthGate } from '@/features/auth/AuthGate'
 import { configureGoogleSignIn } from '@/features/auth/google'
 
@@ -49,14 +51,28 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <StatusBar style="light" />
-          <AuthGate>
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                contentStyle: { backgroundColor: COLORS.void },
-              }}
-            />
-          </AuthGate>
+          {/*
+            One Canvas for the whole app, mounted outside AuthGate so the sign-in
+            screen and the auth loading state sit on the same field the app does.
+            It must not live inside a screen: every screen's root is a ScrollView,
+            and an absolutely-filled child of one sizes to the content rather than
+            to the viewport.
+          */}
+          <View className="flex-1">
+            <SkyBackdrop />
+            <AuthGate>
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  // Transparent, or each route paints a black rectangle over the
+                  // sky. `fade` because sliding a screen across a fixed
+                  // atmosphere reveals that the atmosphere is not moving.
+                  animation: 'fade',
+                  contentStyle: { backgroundColor: 'transparent' },
+                }}
+              />
+            </AuthGate>
+          </View>
         </QueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

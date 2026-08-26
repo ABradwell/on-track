@@ -52,7 +52,7 @@ export default function ExpensesScreen() {
 
   return (
     <ScrollView
-      className="flex-1 bg-void"
+      className="flex-1"
       contentContainerStyle={{
         paddingHorizontal: 24,
         paddingTop: insets.top + 48,

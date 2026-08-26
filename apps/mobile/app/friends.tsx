@@ -72,7 +72,7 @@ export default function FriendsScreen() {
   if (!isAvailable) {
     return (
       <ScrollView
-        className="flex-1 bg-void"
+        className="flex-1"
         contentContainerStyle={{ padding: 16, paddingTop: insets.top + 16, gap: 16 }}
       >
         <View className="flex-row items-end justify-between">
@@ -88,7 +88,7 @@ export default function FriendsScreen() {
 
   return (
     <ScrollView
-      className="flex-1 bg-void"
+      className="flex-1"
       contentContainerStyle={{
         paddingHorizontal: 24,
         paddingTop: insets.top + 48,
