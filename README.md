@@ -50,12 +50,51 @@ scripts            Verification and database tooling
 dependencies. It is unit-testable in plain Node and importable by a web client
 without change.
 
+## The codebase as a graph
+
+[![The source as a knowledge graph: 456 nodes, 1,168 edges, 24 clusters](docs/knowledge-graph.svg)](docs/knowledge-graph.svg)
+
+Built by [graphify](https://github.com/Graphify-Labs/graphify) straight from the
+AST: 456 nodes and 1,168 edges over 76 files, grouped into 24 clusters it worked
+out for itself. Open it full size, since the middle is dense at README width.
+
+The outside of it reads as the layout above. Tax and student loan on the right,
+pixel-ui left of centre, the skill tree in the middle, the Postgres triggers off
+in their own corner. The shell scripts float free at the top, joined to nothing,
+which is right, since they drive Docker and pnpm from outside the app. The
+ranking underneath is blunter. `requireSupabase()` is the most connected node in
+the repo at 36 edges, which is an honest account of where the coupling sits, and
+`Pence` is next at 23, because every money value in `packages/core` is an integer
+number of pence and no float goes near it.
+
+```bash
+./scripts/graph.sh    # rebuild the graph, refresh the image above
+```
+
+It runs the local AST pass only, so it needs no API key and no network, and an
+unchanged tree re-exports to a byte-identical file. `.graphifyignore` keeps the
+lockfiles, generated types and config manifests out: a `package.json` graphs as
+one node per key, so `devDependencies` arrives as a concept and crowds out the
+code it configures.
+
+The toolchain is Python, pinned in `pyproject.toml` and `uv.lock`, and the script
+syncs it for you. It needs [uv](https://docs.astral.sh/uv/) and nothing else:
+
+```bash
+brew install uv    # if you do not have it
+uv sync            # what the script runs first
+```
+
+Once the graph is built, `uv run graphify query "..."` answers from
+`graphify-out/graph.json` instead of re-reading the tree.
+
 ## Working on it
 
 ```bash
 ./scripts/verify.sh          # format, lint, typecheck, test — use this
 ./scripts/test-schema.sh     # apply migrations to a throwaway Postgres and assert behaviour
 ./scripts/generate-db-types.sh   # regenerate DB types after a migration change
+./scripts/graph.sh           # rebuild the knowledge graph and its image
 ```
 
 Use `verify.sh` rather than chaining the commands. A shell pipeline reports the

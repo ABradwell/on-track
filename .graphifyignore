@@ -1,0 +1,43 @@
+# Corpus rules for graphify. gitignore syntax. graphify reads .gitignore first
+# and this file second, so these rules only ever remove more from the corpus.
+# They cannot re-include anything git already ignores.
+
+# graphify's own output, and the environment graphify itself runs in.
+graphify-out/
+.venv/
+
+# Resolved versions. No structure worth graphing.
+pnpm-lock.yaml
+uv.lock
+
+# Generated from the database schema by scripts/generate-db-types.sh.
+packages/core/src/db/generated.ts
+
+# Rendered design previews: single-file HTML with inline CSS, no code in them.
+docs/design-options/
+docs/tree-options/
+docs/tree-options-hub/
+
+# Config manifests graph as one node per key, so `noEmit` and `devDependencies`
+# arrive as concepts and crowd out the code they configure.
+package.json
+tsconfig.json
+tsconfig.base.json
+turbo.json
+eslint.config.mjs
+pnpm-workspace.yaml
+app.json
+tailwind.config.js
+babel.config.js
+metro.config.js
+vitest.config.ts
+pyproject.toml
+
+# Tests mirror the modules they cover, so they roughly double the node count
+# without adding structure. Delete these two lines to graph them too.
+*.test.ts
+*.test.tsx
+
+# The graph's own portrait. Without this, a semantic run reads it back in as an
+# input image and the graph starts describing itself.
+docs/knowledge-graph.svg

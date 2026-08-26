@@ -1,0 +1,8 @@
+# Read by matplotlib from the working directory, so it applies to the SVG that
+# scripts/graph.sh exports and to nothing else.
+#
+# Without a fixed salt, matplotlib names its clip paths from a random id on
+# every run, so re-exporting an unchanged graph rewrites 2,000 lines of
+# docs/knowledge-graph.svg. Pinning it, together with SOURCE_DATE_EPOCH in the
+# script, means an unchanged graph re-exports to an identical file.
+svg.hashsalt: on-track
