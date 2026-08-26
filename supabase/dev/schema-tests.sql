@@ -341,3 +341,122 @@ begin
 
   perform dev.check(money_columns = 0, 'followed_player_stats exposes no financial column');
 end $$;
+
+-- ---------------------------------------------------------------------------
+-- Bucket lists
+--
+-- Appended rather than woven in above, because every assertion up to here
+-- counts rows and a second tree would move those counts.
+-- ---------------------------------------------------------------------------
+
+do $$ begin
+  perform dev.check(
+    (select kind from public.trees where id = 'bbbbbbbb-0000-0000-0000-000000000001') = 'skill',
+    'a tree is a skill tree unless it says otherwise');
+end $$;
+
+-- A cost is a positive number of pence or nothing at all. Zero is not "free":
+-- free is null, and a zero-cost goal could never be funded.
+do $$
+declare rejected boolean := false;
+begin
+  begin
+    insert into public.nodes (tree_id, title, cost_pence)
+    values ('bbbbbbbb-0000-0000-0000-000000000001', 'Free lunch', 0);
+  exception when check_violation then rejected := true;
+  end;
+  perform dev.check(rejected, 'a zero cost is rejected');
+end $$;
+
+do $$
+declare rejected boolean := false;
+begin
+  begin
+    insert into public.nodes (tree_id, title, cost_pence)
+    values ('bbbbbbbb-0000-0000-0000-000000000001', 'Refund', -100);
+  exception when check_violation then rejected := true;
+  end;
+  perform dev.check(rejected, 'a negative cost is rejected');
+end $$;
+
+insert into public.trees (id, owner_id, title, kind) values
+  ('bbbbbbbb-0000-0000-0000-000000000002', '11111111-1111-1111-1111-111111111111',
+   'Things to do together', 'bucket');
+
+insert into public.nodes (id, tree_id, title, xp_value, cost_pence) values
+  ('cccccccc-0000-0000-0000-000000000010', 'bbbbbbbb-0000-0000-0000-000000000002',
+   'Passports in date', 20, 17600),
+  ('cccccccc-0000-0000-0000-000000000011', 'bbbbbbbb-0000-0000-0000-000000000002',
+   'Dive the reef', 120, 480000);
+
+insert into public.node_edges (tree_id, from_node, to_node) values
+  ('bbbbbbbb-0000-0000-0000-000000000002',
+   'cccccccc-0000-0000-0000-000000000010', 'cccccccc-0000-0000-0000-000000000011');
+
+-- A goal attached to an item is the only way money reaches it. No new ledger.
+insert into public.goals (id, user_id, name, target_cost_pence, node_id) values
+  ('aaaaaaaa-0000-0000-0000-000000000010', '11111111-1111-1111-1111-111111111111',
+   'Passports in date', 17600, 'cccccccc-0000-0000-0000-000000000010');
+
+insert into public.contributions (user_id, goal_id, amount_pence, occurred_on) values
+  ('11111111-1111-1111-1111-111111111111', 'aaaaaaaa-0000-0000-0000-000000000010', 17600, '2026-08-10');
+
+do $$
+declare saved bigint;
+begin
+  select saved_pence into saved from public.goal_balances
+  where goal_id = 'aaaaaaaa-0000-0000-0000-000000000010';
+
+  perform dev.check(saved = 17600, 'an item is funded through the same ledger as any goal');
+end $$;
+
+-- Finish the whole bucket list.
+insert into public.node_progress (user_id, node_id, status) values
+  ('11111111-1111-1111-1111-111111111111', 'cccccccc-0000-0000-0000-000000000010', 'complete'),
+  ('11111111-1111-1111-1111-111111111111', 'cccccccc-0000-0000-0000-000000000011', 'complete');
+
+do $$
+declare s record;
+begin
+  select * into s from public.player_stats
+  where user_id = '11111111-1111-1111-1111-111111111111';
+
+  -- 70 from the skill tree, plus 20 and 120 from the two items.
+  perform dev.check(s.earned_xp = 210, 'finishing a bucket-list item earns its XP');
+
+  -- The Mastery achievement reads "complete an entire skill tree". The bucket
+  -- list is finished and must not satisfy it.
+  perform dev.check(s.trees_completed = 1,
+    'a completed bucket list is not a completed skill tree');
+end $$;
+
+-- Forking is the operation that would quietly drop a cost. Prove the column
+-- survives a copy made the way createTreeFromBlueprint makes one.
+do $$
+declare copied bigint;
+begin
+  insert into public.trees (id, owner_id, title, kind, forked_from)
+  values ('bbbbbbbb-0000-0000-0000-000000000003',
+          '22222222-2222-2222-2222-222222222222', 'Things to do together (2)', 'bucket',
+          'bbbbbbbb-0000-0000-0000-000000000002');
+
+  insert into public.nodes (tree_id, title, xp_value, cost_pence)
+  select 'bbbbbbbb-0000-0000-0000-000000000003', title, xp_value, cost_pence
+  from public.nodes where tree_id = 'bbbbbbbb-0000-0000-0000-000000000002';
+
+  select sum(cost_pence) into copied
+  from public.nodes where tree_id = 'bbbbbbbb-0000-0000-0000-000000000003';
+
+  perform dev.check(copied = 497600, 'a fork carries the costs across');
+  perform dev.check(
+    (select kind from public.trees where id = 'bbbbbbbb-0000-0000-0000-000000000003') = 'bucket',
+    'a fork of a bucket list is a bucket list');
+
+  -- Progress is not copied: that is the whole reason structure and progress are
+  -- separate tables.
+  perform dev.check(
+    (select count(*) from public.node_progress np
+     join public.nodes n on n.id = np.node_id
+     where n.tree_id = 'bbbbbbbb-0000-0000-0000-000000000003') = 0,
+    'a fork carries no one''s progress');
+end $$;

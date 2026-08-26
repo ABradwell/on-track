@@ -453,9 +453,9 @@ export type Database = {
       }
       nodes: {
         Row: {
+          cost_pence: number | null
           created_at: string
           description: string | null
-          goal_template: Json | null
           id: string
           pos_x: number | null
           pos_y: number | null
@@ -467,9 +467,9 @@ export type Database = {
           xp_value: number
         }
         Insert: {
+          cost_pence?: number | null
           created_at?: string
           description?: string | null
-          goal_template?: Json | null
           id?: string
           pos_x?: number | null
           pos_y?: number | null
@@ -481,9 +481,9 @@ export type Database = {
           xp_value?: number
         }
         Update: {
+          cost_pence?: number | null
           created_at?: string
           description?: string | null
-          goal_template?: Json | null
           id?: string
           pos_x?: number | null
           pos_y?: number | null
@@ -585,6 +585,7 @@ export type Database = {
           description: string | null
           forked_from: string | null
           id: string
+          kind: Database["public"]["Enums"]["tree_kind"]
           owner_id: string
           theme_color: string
           title: string
@@ -596,6 +597,7 @@ export type Database = {
           description?: string | null
           forked_from?: string | null
           id?: string
+          kind?: Database["public"]["Enums"]["tree_kind"]
           owner_id: string
           theme_color?: string
           title: string
@@ -607,6 +609,7 @@ export type Database = {
           description?: string | null
           forked_from?: string | null
           id?: string
+          kind?: Database["public"]["Enums"]["tree_kind"]
           owner_id?: string
           theme_color?: string
           title?: string
@@ -747,6 +750,7 @@ export type Database = {
       pension_scheme: "salary_sacrifice" | "net_pay" | "relief_at_source"
       region: "rest_of_uk" | "scotland"
       student_loan_plan: "none" | "plan_1" | "plan_2" | "plan_4" | "plan_5"
+      tree_kind: "skill" | "bucket"
       tree_visibility: "private" | "friends" | "public"
     }
     CompositeTypes: {
@@ -883,6 +887,7 @@ export const Constants = {
       pension_scheme: ["salary_sacrifice", "net_pay", "relief_at_source"],
       region: ["rest_of_uk", "scotland"],
       student_loan_plan: ["none", "plan_1", "plan_2", "plan_4", "plan_5"],
+      tree_kind: ["skill", "bucket"],
       tree_visibility: ["private", "friends", "public"],
     },
   },
