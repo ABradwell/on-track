@@ -2,7 +2,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { findCycles } from '../graph/layout'
 import { treeToBlueprint, validateBlueprint, type TreeBlueprint } from '../graph/blueprint'
-import type { NodeStatus, TreeEdge, TreeNode } from '../graph/types'
+import type { NodeStatus, TreeEdge, TreeKind, TreeNode } from '../graph/types'
+import type { NodeFunding } from '../bucket/types'
 import type { Goal } from '../money/allocator'
 import type { Expense, ExpenseFrequency } from '../money/surplus'
 import type { IncomeInput, MonthKey, Pence, Region } from '../money/types'
@@ -137,6 +138,8 @@ export interface TreeSummary {
   title: string
   description: string | null
   themeColor: string
+  /** Whether its nodes are skills to learn or things to do. */
+  kind: TreeKind
 }
 
 export async function fetchTrees(db: Db): Promise<TreeSummary[]> {
@@ -149,11 +152,12 @@ export async function fetchTrees(db: Db): Promise<TreeSummary[]> {
     title: row.title,
     description: row.description,
     themeColor: row.theme_color,
+    kind: row.kind,
   }))
 }
 
 export interface TreeContents {
-  nodes: (TreeNode & { description: string | null; xpValue: number })[]
+  nodes: (TreeNode & { description: string | null; xpValue: number; costPence?: Pence })[]
   edges: TreeEdge[]
 }
 
@@ -168,6 +172,9 @@ export async function fetchTreeContents(db: Db, treeId: string): Promise<TreeCon
     title: row.title,
     description: row.description,
     xpValue: row.xp_value,
+    // Null means the item costs nothing, which is different from costing zero
+    // and is expressed the same way: the property is simply absent.
+    ...(row.cost_pence !== null ? { costPence: row.cost_pence } : {}),
     // Null in the database means "use the computed layout", which the layout
     // expresses as the property being absent.
     ...(row.pos_x !== null ? { posX: row.pos_x } : {}),
@@ -204,6 +211,59 @@ export async function fetchTreeProgress(
 
   const rows = unwrap(result, 'Failed to load tree progress')
   return Object.fromEntries(rows.map((row) => [row.node_id, row.status]))
+}
+
+/**
+ * How much money has reached each of a bucket list's items.
+ *
+ * Money only ever reaches an item through a goal, so this is a read of the
+ * goals attached to these nodes plus their balances from the ledger. Abandoned
+ * goals are excluded; completed ones are not, because an item that was saved
+ * for and finished is still funded.
+ */
+export async function fetchNodeFunding(
+  db: Db,
+  userId: string,
+  nodeIds: string[],
+): Promise<NodeFunding[]> {
+  if (nodeIds.length === 0) return []
+
+  const goalsResult = await db
+    .from('goals')
+    .select('id, node_id, target_cost_pence')
+    .eq('user_id', userId)
+    .neq('status', 'abandoned')
+    .in('node_id', nodeIds)
+
+  const goalRows = unwrap(goalsResult, 'Failed to load item funding')
+  if (goalRows.length === 0) return []
+
+  const balancesResult = await db
+    .from('goal_balances')
+    .select('goal_id, saved_pence')
+    .eq('user_id', userId)
+    .in(
+      'goal_id',
+      goalRows.map((row) => row.id),
+    )
+
+  const savedByGoal = new Map(
+    unwrap(balancesResult, 'Failed to load item balances').map((row) => [
+      row.goal_id,
+      row.saved_pence,
+    ]),
+  )
+
+  return goalRows
+    .filter((row): row is typeof row & { node_id: string } => row.node_id !== null)
+    .map((row) => ({
+      nodeId: row.node_id,
+      goalId: row.id,
+      target: row.target_cost_pence,
+      // A goal with no contributions has no row in the view under some join
+      // orders, so absent means nothing saved rather than unknown.
+      saved: savedByGoal.get(row.id) ?? 0,
+    }))
 }
 
 export async function setNodeStatus(
@@ -470,6 +530,7 @@ export async function createTreeFromBlueprint(
       title: options.title ?? blueprint.title,
       description: blueprint.description,
       theme_color: blueprint.themeColor,
+      ...(blueprint.kind ? { kind: blueprint.kind } : {}),
       ...(options.forkedFrom ? { forked_from: options.forkedFrom } : {}),
     })
     .select('id')
@@ -487,6 +548,7 @@ export async function createTreeFromBlueprint(
         description: node.description,
         tier: node.tier,
         xp_value: node.xpValue,
+        ...(node.costPence !== undefined ? { cost_pence: node.costPence } : {}),
         ...(node.posX !== undefined ? { pos_x: node.posX } : {}),
         ...(node.posY !== undefined ? { pos_y: node.posY } : {}),
       })),
@@ -524,7 +586,7 @@ export async function createTreeFromBlueprint(
 export async function fetchTreeBlueprint(db: Db, treeId: string): Promise<TreeBlueprint> {
   const treeResult = await db
     .from('trees')
-    .select('title, description, theme_color')
+    .select('title, description, theme_color, kind')
     .eq('id', treeId)
     .single()
 
@@ -537,6 +599,7 @@ export async function fetchTreeBlueprint(db: Db, treeId: string): Promise<TreeBl
       title: treeResult.data.title,
       description: treeResult.data.description,
       themeColor: treeResult.data.theme_color,
+      kind: treeResult.data.kind,
     },
     contents.nodes.map((node) => ({
       id: node.id,
@@ -544,6 +607,7 @@ export async function fetchTreeBlueprint(db: Db, treeId: string): Promise<TreeBl
       description: node.description,
       tier: 0,
       xpValue: node.xpValue,
+      ...(node.costPence !== undefined ? { costPence: node.costPence } : {}),
       ...(node.posX !== undefined ? { posX: node.posX } : {}),
       ...(node.posY !== undefined ? { posY: node.posY } : {}),
     })),
@@ -555,6 +619,8 @@ export interface NewNode {
   title: string
   description?: string
   xpValue?: number
+  /** Null clears a cost, which is not the same as leaving it unchanged. */
+  costPence?: Pence | null
   posX?: number
   posY?: number
 }
@@ -567,6 +633,7 @@ export async function createNode(db: Db, treeId: string, node: NewNode): Promise
       title: node.title,
       ...(node.description ? { description: node.description } : {}),
       ...(node.xpValue !== undefined ? { xp_value: node.xpValue } : {}),
+      ...(node.costPence !== undefined ? { cost_pence: node.costPence } : {}),
       ...(node.posX !== undefined ? { pos_x: node.posX } : {}),
       ...(node.posY !== undefined ? { pos_y: node.posY } : {}),
     })
@@ -584,6 +651,7 @@ export async function updateNode(db: Db, nodeId: string, changes: Partial<NewNod
       ...(changes.title !== undefined ? { title: changes.title } : {}),
       ...(changes.description !== undefined ? { description: changes.description } : {}),
       ...(changes.xpValue !== undefined ? { xp_value: changes.xpValue } : {}),
+      ...(changes.costPence !== undefined ? { cost_pence: changes.costPence } : {}),
       ...(changes.posX !== undefined ? { pos_x: changes.posX } : {}),
       ...(changes.posY !== undefined ? { pos_y: changes.posY } : {}),
     })

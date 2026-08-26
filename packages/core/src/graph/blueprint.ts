@@ -1,5 +1,5 @@
 import { findCycles } from './layout'
-import type { TreeEdge, TreeNode } from './types'
+import type { TreeEdge, TreeKind, TreeNode } from './types'
 
 /**
  * A tree's structure, independent of any database identity.
@@ -14,6 +14,11 @@ export interface BlueprintNode {
   description: string | null
   tier: number
   xpValue: number
+  /**
+   * What this costs, in pence. An estimate carried by the template, not a
+   * commitment — the commitment is a goal. Absent means it costs nothing.
+   */
+  costPence?: number
   posX?: number
   posY?: number
 }
@@ -29,12 +34,14 @@ export interface TreeBlueprint {
   title: string
   description: string | null
   themeColor: string
+  /** Defaults to a skill tree, so every existing template stays valid. */
+  kind?: TreeKind
   nodes: BlueprintNode[]
   edges: BlueprintEdge[]
 }
 
 export interface BlueprintProblem {
-  kind: 'duplicate_key' | 'dangling_edge' | 'self_loop' | 'cycle' | 'empty'
+  kind: 'duplicate_key' | 'dangling_edge' | 'self_loop' | 'cycle' | 'empty' | 'invalid_cost'
   message: string
   keys: string[]
 }
@@ -67,6 +74,21 @@ export function validateBlueprint(blueprint: TreeBlueprint): BlueprintProblem[] 
       kind: 'duplicate_key',
       message: `Two skills share the same key: ${[...duplicates].sort().join(', ')}.`,
       keys: [...duplicates].sort(),
+    })
+  }
+
+  // Money is pence, and the database will reject anything else. Catching it
+  // here keeps the failure a sentence rather than a constraint violation
+  // halfway through inserting a thirteen-node list.
+  const badCosts = blueprint.nodes
+    .filter((n) => n.costPence !== undefined && !isValidCost(n.costPence))
+    .map((n) => n.key)
+
+  if (badCosts.length > 0) {
+    problems.push({
+      kind: 'invalid_cost',
+      message: `A cost must be a whole number of pence above zero: ${badCosts.sort().join(', ')}.`,
+      keys: badCosts.sort(),
     })
   }
 
@@ -113,12 +135,17 @@ export function validateBlueprint(blueprint: TreeBlueprint): BlueprintProblem[] 
   return problems
 }
 
+function isValidCost(cost: number): boolean {
+  return Number.isInteger(cost) && cost > 0
+}
+
 export interface StoredNode {
   id: string
   title: string
   description: string | null
   tier: number
   xpValue: number
+  costPence?: number
   posX?: number
   posY?: number
 }
@@ -131,7 +158,7 @@ export interface StoredNode {
  * affect the other.
  */
 export function treeToBlueprint(
-  tree: { title: string; description: string | null; themeColor: string },
+  tree: { title: string; description: string | null; themeColor: string; kind?: TreeKind },
   nodes: StoredNode[],
   edges: TreeEdge[],
 ): TreeBlueprint {
@@ -141,12 +168,16 @@ export function treeToBlueprint(
     title: tree.title,
     description: tree.description,
     themeColor: tree.themeColor,
+    // Carried so that forking a bucket list produces a bucket list, with the
+    // costs intact. A fork that silently became a skill tree would lose them.
+    ...(tree.kind !== undefined ? { kind: tree.kind } : {}),
     nodes: nodes.map((node) => ({
       key: node.id,
       title: node.title,
       description: node.description,
       tier: node.tier,
       xpValue: node.xpValue,
+      ...(node.costPence !== undefined ? { costPence: node.costPence } : {}),
       ...(node.posX !== undefined ? { posX: node.posX } : {}),
       ...(node.posY !== undefined ? { posY: node.posY } : {}),
     })),
