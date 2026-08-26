@@ -58,14 +58,14 @@ function Screen({ children }: { children: React.ReactNode }) {
     >
       <View className="flex-row items-end justify-between">
         <View>
-          <PixelText variant="display">ON-TRACK</PixelText>
+          <PixelText variant="mark">on-track</PixelText>
           <PixelText variant="meta" className="mt-1">
             Your route forward
           </PixelText>
         </View>
         <View className="flex-row gap-2">
-          <PixelButton label="ME" tone="link" onPress={() => router.push('/player')} />
-          <PixelButton label="TREES" tone="link" onPress={() => router.push('/trees')} />
+          <PixelButton label="Me" tone="link" onPress={() => router.push('/player')} />
+          <PixelButton label="Trees" tone="link" onPress={() => router.push('/trees')} />
         </View>
       </View>
 
@@ -154,7 +154,7 @@ export default function PlanScreen() {
             Add your salary and outgoings and this screen will work out which goal to fund first,
             and when each one lands.
           </PixelText>
-          <PixelButton label="ADD INCOME" className="mt-4" onPress={() => router.push('/income')} />
+          <PixelButton label="Add income" className="mt-4" onPress={() => router.push('/income')} />
         </PixelPanel>
       </Screen>
     )
@@ -170,14 +170,14 @@ export default function PlanScreen() {
           actually applies. */}
       {isDemo ? (
         <PixelText variant="body" tone="mist" className="mt-2">
-          Placeholder data — Supabase is not configured, so none of this is yours.
+          Placeholder data. Supabase is not configured, so none of this is yours.
         </PixelText>
       ) : null}
 
       <PixelPanel className="mt-12">
         <View className="flex-row items-center justify-between">
           <PixelText variant="heading">Take-home</PixelText>
-          <PixelButton label="EDIT" tone="link" onPress={() => router.push('/income')} />
+          <PixelButton label="Edit" tone="link" onPress={() => router.push('/income')} />
         </View>
 
         <View className="mt-3">
@@ -211,11 +211,7 @@ export default function PlanScreen() {
 
       <PixelPanel>
         <PixelText variant="heading">Monthly surplus</PixelText>
-        <PixelText
-          variant="figure"
-          tone={monthlySurplus < 0 ? 'ember' : 'gold'}
-          className="mt-2 text-2xl"
-        >
+        <PixelText variant="hero" tone={monthlySurplus < 0 ? 'ember' : 'gold'} className="mt-2">
           {formatPence(monthlySurplus)}
         </PixelText>
         {/* Nested so the figure gets the legible face while the sentence
@@ -225,7 +221,7 @@ export default function PlanScreen() {
           outgoings
         </PixelText>
         <PixelButton
-          label="EDIT OUTGOINGS"
+          label="Edit outgoings"
           tone="link"
           className="mt-4"
           onPress={() => router.push('/expenses')}
@@ -237,7 +233,7 @@ export default function PlanScreen() {
           <PixelText variant="heading" tone="gold">
             Recommended route
           </PixelText>
-          <PixelText variant="figure" className="mt-2">
+          <PixelText variant="title" className="mt-2">
             {ROUTE_LABELS[comparison.recommended]}
           </PixelText>
           <PixelText variant="body" tone="bone" className="mt-2">
@@ -249,7 +245,7 @@ export default function PlanScreen() {
       <View className="mt-12 gap-3">
         <View className="flex-row items-center justify-between">
           <PixelText variant="heading">Goals</PixelText>
-          <PixelButton label="MANAGE" tone="link" onPress={() => router.push('/goals')} />
+          <PixelButton label="Manage" tone="link" onPress={() => router.push('/goals')} />
         </View>
 
         {goals.length === 0 ? (

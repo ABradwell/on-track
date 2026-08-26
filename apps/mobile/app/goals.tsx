@@ -41,7 +41,7 @@ function useMonthOptions() {
       return { value: key, label: formatMonthKey(key).toUpperCase() }
     })
 
-    return [{ value: 'none', label: 'NO DEADLINE' }, ...months]
+    return [{ value: 'none', label: 'No deadline' }, ...months]
   }, [])
 }
 
@@ -93,14 +93,14 @@ function GoalRow({ goal }: { goal: Goal }) {
           className="flex-1"
         />
         <PixelButton
-          label={contribute.isPending ? '…' : 'LOG'}
+          label={contribute.isPending ? '…' : 'Log'}
           disabled={!canLog}
           onPress={onLog}
         />
       </View>
 
       <PixelButton
-        label="ARCHIVE"
+        label="Archive"
         tone="link"
         className="mt-3"
         disabled={isDemo || archive.isPending}
@@ -163,22 +163,22 @@ export default function GoalsScreen() {
       keyboardShouldPersistTaps="handled"
     >
       <View className="flex-row items-end justify-between">
-        <PixelText variant="display">GOALS</PixelText>
-        <PixelButton label="BACK" tone="link" onPress={() => router.back()} />
+        <PixelText variant="title">Goals</PixelText>
+        <PixelButton label="Back" tone="link" onPress={() => router.back()} />
       </View>
 
       <PixelPanel>
         <PixelText variant="heading">New goal</PixelText>
 
         <PixelInput
-          label="WHAT ARE YOU SAVING FOR"
+          label="What are you saving for"
           value={name}
           onChangeText={setName}
           placeholder="Jewellery bench"
           className="mt-3"
         />
         <PixelInput
-          label="COST"
+          label="Cost"
           prefix="£"
           value={cost}
           onChangeText={setCost}
@@ -189,7 +189,7 @@ export default function GoalsScreen() {
           {...(costError ? { error: costError } : {})}
         />
         <PixelSelect
-          label="PRIORITY"
+          label="Priority"
           value={priority}
           options={PRIORITIES}
           onChange={setPriority}
@@ -197,7 +197,7 @@ export default function GoalsScreen() {
           className="mt-4"
         />
         <PixelSelect
-          label="DEADLINE"
+          label="Deadline"
           value={deadline}
           options={monthOptions}
           onChange={setDeadline}
@@ -210,7 +210,7 @@ export default function GoalsScreen() {
         </PixelText>
 
         <PixelButton
-          label={create.isPending ? 'ADDING…' : 'ADD GOAL'}
+          label={create.isPending ? 'Adding…' : 'Add goal'}
           disabled={!canAdd}
           onPress={onAdd}
           className="mt-4"

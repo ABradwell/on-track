@@ -76,8 +76,8 @@ export default function FriendsScreen() {
         contentContainerStyle={{ padding: 16, paddingTop: insets.top + 16, gap: 16 }}
       >
         <View className="flex-row items-end justify-between">
-          <PixelText variant="display">FRIENDS</PixelText>
-          <PixelButton label="BACK" tone="link" onPress={() => router.back()} />
+          <PixelText variant="title">Friends</PixelText>
+          <PixelButton label="Back" tone="link" onPress={() => router.back()} />
         </View>
         <PixelText variant="body" tone="mist">
           Following needs Supabase configured and both of you signed in. See docs/setup.md.
@@ -103,8 +103,8 @@ export default function FriendsScreen() {
       keyboardShouldPersistTaps="handled"
     >
       <View className="flex-row items-end justify-between">
-        <PixelText variant="display">FRIENDS</PixelText>
-        <PixelButton label="BACK" tone="link" onPress={() => router.back()} />
+        <PixelText variant="title">Friends</PixelText>
+        <PixelButton label="Back" tone="link" onPress={() => router.back()} />
       </View>
 
       <PixelPanel tone="wash">
@@ -135,13 +135,13 @@ export default function FriendsScreen() {
               </PixelText>
               <View className="mt-3 flex-row gap-2">
                 <PixelButton
-                  label="ACCEPT"
+                  label="Accept"
                   className="flex-1"
                   disabled={accept.isPending}
                   onPress={() => accept.mutate(edge.profile.id)}
                 />
                 <PixelButton
-                  label="DECLINE"
+                  label="Decline"
                   tone="destroy"
                   disabled={remove.isPending}
                   onPress={() =>
@@ -180,7 +180,7 @@ export default function FriendsScreen() {
                   {profile.displayName}
                 </PixelText>
                 <PixelButton
-                  label={followingIds.has(profile.id) ? 'ASKED' : 'FOLLOW'}
+                  label={followingIds.has(profile.id) ? 'Asked' : 'Follow'}
                   tone={followingIds.has(profile.id) ? 'link' : 'primary'}
                   disabled={followingIds.has(profile.id) || request.isPending}
                   onPress={() => request.mutate(profile.id)}
@@ -216,7 +216,7 @@ export default function FriendsScreen() {
                     {edge.profile.displayName}
                   </PixelText>
                   <PixelText variant="meta" tone={edge.status === 'accepted' ? 'gold' : 'mist'}>
-                    {edge.status === 'accepted' ? `LV ${level?.level ?? 1}` : 'PENDING'}
+                    {edge.status === 'accepted' ? `LV ${level?.level ?? 1}` : 'Pending'}
                   </PixelText>
                 </View>
 
@@ -234,7 +234,7 @@ export default function FriendsScreen() {
                 )}
 
                 <PixelButton
-                  label={edge.status === 'accepted' ? 'UNFOLLOW' : 'WITHDRAW'}
+                  label={edge.status === 'accepted' ? 'Unfollow' : 'Withdraw'}
                   tone="link"
                   className="mt-3"
                   disabled={remove.isPending}
