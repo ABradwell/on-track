@@ -15,10 +15,12 @@
   },
   "peerDependencies": {
     "react": "*",
-    "react-native": "*"
+    "react-native": "*",
+    "expo-blur": "*"
   },
   "devDependencies": {
     "@types/react": "~19.2.18",
+    "expo-blur": "~57.0.2",
     "nativewind": "4.2.6",
     "react": "19.2.3",
     "react-native": "0.86.2",

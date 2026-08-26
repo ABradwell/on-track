@@ -1,6 +1,6 @@
 import {
   Canvas,
-  Image,
+  ImageFormat,
   LinearGradient,
   Path,
   Rect,
@@ -13,7 +13,7 @@ import {
 } from '@shopify/react-native-skia'
 import { COLORS, SKY } from '@on-track/pixel-ui'
 import { useMemo } from 'react'
-import { PixelRatio, useWindowDimensions } from 'react-native'
+import { Image as RNImage, PixelRatio, useWindowDimensions } from 'react-native'
 
 /**
  * The dusk field behind every screen.
@@ -279,15 +279,31 @@ export function SkyBackdrop() {
     return surface.makeImageSnapshot().makeNonTextureImage()
   }, [scene, width, height])
 
-  // Offscreen surfaces can fail to allocate. Falling back to the declarative
-  // tree costs frames but keeps the field, which beats a bare gradient.
-  if (!raster) return <DeclarativeSky scene={scene} width={width} height={height} />
+  /**
+   * Hand the finished field to React Native as an ordinary image.
+   *
+   * This is not a stylistic choice, it is what makes the frosted panels work.
+   * Android's blur renders its target view into a software canvas, and Skia
+   * draws through a hardware surface that a software canvas cannot read — so a
+   * Skia sky blurs to nothing while every plain view around it blurs perfectly.
+   * Proved on the device with a probe of coloured stripes: the stripes blurred,
+   * the sky did not.
+   *
+   * Encoding once at startup turns the sky into something the blur can sample,
+   * and it is cheaper to composite than a Canvas besides.
+   */
+  const uri = useMemo(() => {
+    if (!raster) return null
+    // ~600ms cold, ~60ms warm, and the PNG lands at 27KB: flat colour and
+    // ordered dither compress about as well as anything can.
+    return `data:image/png;base64,${raster.encodeToBase64(ImageFormat.PNG)}`
+  }, [raster])
 
-  return (
-    <Canvas style={FILL} pointerEvents="none">
-      <Image image={raster} x={0} y={0} width={width} height={height} fit="fill" />
-    </Canvas>
-  )
+  // Offscreen surfaces can fail to allocate. Falling back to the declarative
+  // tree costs frames and cannot be blurred, but it keeps the field.
+  if (!uri) return <DeclarativeSky scene={scene} width={width} height={height} />
+
+  return <RNImage source={{ uri }} style={FILL} resizeMode="stretch" fadeDuration={0} />
 }
 
 interface Scene {

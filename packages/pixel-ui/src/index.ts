@@ -1,4 +1,5 @@
 export * from './tokens'
+export * from './blurTarget'
 export * from './components/PixelText'
 export * from './components/PixelPanel'
 export * from './components/PixelButton'

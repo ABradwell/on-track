@@ -2,14 +2,16 @@ import '../global.css'
 
 import { PixelifySans_400Regular, PixelifySans_700Bold } from '@expo-google-fonts/pixelify-sans'
 import { PressStart2P_400Regular, useFonts } from '@expo-google-fonts/press-start-2p'
-import { COLORS } from '@on-track/pixel-ui'
+import { BlurTargetProvider, COLORS } from '@on-track/pixel-ui'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { SplashScreen, Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import { useEffect } from 'react'
+import { useCallback, useEffect, useMemo, useState, type RefObject } from 'react'
 import { View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
+
+import { BlurTargetView } from 'expo-blur'
 
 import { SkyBackdrop } from '@/canvas/SkyBackdrop'
 import { AuthGate } from '@/features/auth/AuthGate'
@@ -32,7 +34,25 @@ const queryClient = new QueryClient({
   },
 })
 
+const ABSOLUTE = { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 } as const
+
 export default function RootLayout() {
+  /*
+    A plain ref would not be enough. `BlurView` decides whether to re-read its
+    target by comparing `prevProps.blurTarget?.current` against
+    `this.props.blurTarget?.current` — and if both props hold the same ref
+    object, those two reads are the same value by definition. A ref filled in on
+    mount is therefore undetectable, and every panel stays unblurred.
+
+    So the node lives in state and the object handed down is rebuilt when it
+    changes. `attach` is stable on purpose: a changing ref callback would make
+    React detach and reattach on every render, which with a setState inside is a
+    loop.
+  */
+  const [skyNode, setSkyNode] = useState<View | null>(null)
+  const attach = useCallback((node: View | null) => setSkyNode(node), [])
+  const blurTarget = useMemo(() => ({ current: skyNode }), [skyNode])
+
   const [fontsLoaded, fontError] = useFonts({
     PressStart2P_400Regular,
     PixelifySans_400Regular,
@@ -58,21 +78,31 @@ export default function RootLayout() {
             and an absolutely-filled child of one sizes to the content rather than
             to the viewport.
           */}
-          <View className="flex-1">
-            <SkyBackdrop />
-            <AuthGate>
-              <Stack
-                screenOptions={{
-                  headerShown: false,
-                  // Transparent, or each route paints a black rectangle over the
-                  // sky. `fade` because sliding a screen across a fixed
-                  // atmosphere reveals that the atmosphere is not moving.
-                  animation: 'fade',
-                  contentStyle: { backgroundColor: 'transparent' },
-                }}
-              />
-            </AuthGate>
-          </View>
+          <BlurTargetProvider value={blurTarget}>
+            <View className="flex-1">
+              {/* expo-blur types `ref` as a RefObject, but React has always accepted a
+                  callback ref here and it is what lets the node reach state. */}
+              <BlurTargetView
+                ref={attach as unknown as RefObject<View | null>}
+                style={ABSOLUTE}
+                pointerEvents="none"
+              >
+                <SkyBackdrop />
+              </BlurTargetView>
+              <AuthGate>
+                <Stack
+                  screenOptions={{
+                    headerShown: false,
+                    // Transparent, or each route paints a black rectangle over the
+                    // sky. `fade` because sliding a screen across a fixed
+                    // atmosphere reveals that the atmosphere is not moving.
+                    animation: 'fade',
+                    contentStyle: { backgroundColor: 'transparent' },
+                  }}
+                />
+              </AuthGate>
+            </View>
+          </BlurTargetProvider>
         </QueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
