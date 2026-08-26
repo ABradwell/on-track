@@ -16,8 +16,7 @@
       "package": "com.abradwell.ontrack",
       "adaptiveIcon": {
         "backgroundColor": "#0b0a13"
-      },
-      "edgeToEdgeEnabled": true
+      }
     },
     "ios": {
       "bundleIdentifier": "com.abradwell.ontrack",
@@ -27,7 +26,8 @@
       "expo-router",
       "expo-font",
       "expo-dev-client",
-      "@react-native-google-signin/google-signin"
+      "@react-native-google-signin/google-signin",
+      "expo-system-ui"
     ],
     "experiments": {
       "typedRoutes": true

@@ -79,8 +79,8 @@ export default function FriendsScreen() {
           <PixelText variant="display">FRIENDS</PixelText>
           <PixelButton label="BACK" tone="ghost" onPress={() => router.back()} />
         </View>
-        <PixelPanel tone="slate" className="border-arcane">
-          <PixelText variant="body" className="text-arcane">
+        <PixelPanel tone="slate" borderTone="arcane">
+          <PixelText variant="body" tone="arcane">
             Following needs Supabase configured and both of you signed in. See docs/setup.md.
           </PixelText>
         </PixelPanel>
@@ -105,15 +105,15 @@ export default function FriendsScreen() {
       </View>
 
       <PixelPanel tone="ink" raised={false}>
-        <PixelText variant="body" className="text-steel">
+        <PixelText variant="body" tone="steel">
           Friends see your skills and level. They never see your income, outgoings, goal costs or
           contribution amounts.
         </PixelText>
       </PixelPanel>
 
       {error ? (
-        <PixelPanel tone="slate" className="border-ember">
-          <PixelText variant="body" className="text-ember">
+        <PixelPanel tone="slate" borderTone="ember">
+          <PixelText variant="body" tone="ember">
             {error.message}
           </PixelText>
         </PixelPanel>
@@ -121,13 +121,13 @@ export default function FriendsScreen() {
 
       {pendingRequests.length > 0 ? (
         <View className="gap-3">
-          <PixelText variant="title" className="text-gold">
+          <PixelText variant="title" tone="gold">
             REQUESTS
           </PixelText>
           {pendingRequests.map((edge) => (
             <PixelPanel key={edge.profile.id} tone="slate">
               <PixelText variant="title">{edge.profile.displayName}</PixelText>
-              <PixelText variant="body" className="mt-1 text-steel">
+              <PixelText variant="body" tone="steel" className="mt-1">
                 wants to follow your progress
               </PixelText>
               <View className="mt-3 flex-row gap-2">
@@ -163,17 +163,17 @@ export default function FriendsScreen() {
 
         {term.trim().length >= 2 ? (
           isSearching ? (
-            <PixelText variant="body" className="mt-3 text-steel">
+            <PixelText variant="body" tone="steel" className="mt-3">
               Searching…
             </PixelText>
           ) : results.length === 0 ? (
-            <PixelText variant="body" className="mt-3 text-steel">
+            <PixelText variant="body" tone="steel" className="mt-3">
               Nobody by that name.
             </PixelText>
           ) : (
             results.map((profile) => (
               <View key={profile.id} className="mt-3 flex-row items-center justify-between">
-                <PixelText variant="body" className="flex-1 pr-2 text-bone">
+                <PixelText variant="body" tone="bone" className="flex-1 pr-2">
                   {profile.displayName}
                 </PixelText>
                 <PixelButton
@@ -212,10 +212,7 @@ export default function FriendsScreen() {
                   <PixelText variant="title" className="flex-1 pr-2">
                     {edge.profile.displayName}
                   </PixelText>
-                  <PixelText
-                    variant="label"
-                    className={edge.status === 'accepted' ? 'text-gold' : 'text-steel'}
-                  >
+                  <PixelText variant="label" tone={edge.status === 'accepted' ? 'gold' : 'steel'}>
                     {edge.status === 'accepted' ? `LV ${level?.level ?? 1}` : 'PENDING'}
                   </PixelText>
                 </View>
@@ -223,12 +220,12 @@ export default function FriendsScreen() {
                 {stat && level ? (
                   <>
                     <PixelProgressBar value={level.fraction} tone="gold" className="mt-3" />
-                    <PixelText variant="body" className="mt-2 text-steel">
+                    <PixelText variant="body" tone="steel" className="mt-2">
                       {stat.nodesCompleted} skills · {stat.treesCompleted} trees finished
                     </PixelText>
                   </>
                 ) : (
-                  <PixelText variant="body" className="mt-2 text-steel">
+                  <PixelText variant="body" tone="steel" className="mt-2">
                     Waiting for them to accept.
                   </PixelText>
                 )}
@@ -260,8 +257,8 @@ export default function FriendsScreen() {
         ) : (
           events.map((event) => (
             <PixelPanel key={event.id} tone="ink" raised={false}>
-              <PixelText variant="body" className="text-bone">
-                <PixelText variant="body" className="text-gold">
+              <PixelText variant="body" tone="bone">
+                <PixelText variant="body" tone="gold">
                   {names.get(event.userId) ?? 'Someone'}
                 </PixelText>{' '}
                 {describe(event.kind, event.payload)}

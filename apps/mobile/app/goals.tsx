@@ -70,14 +70,14 @@ function GoalRow({ goal }: { goal: Goal }) {
         <PixelText variant="title" className="flex-1 pr-2">
           {goal.name}
         </PixelText>
-        <PixelText variant="body" className="text-gold">
+        <PixelText variant="money" tone="gold">
           {formatPence(goal.saved)} / {formatPence(goal.targetCost)}
         </PixelText>
       </View>
 
       <PixelProgressBar value={progress} tone={progress >= 1 ? 'jade' : 'gold'} className="mt-3" />
 
-      <PixelText variant="body" className="mt-2 text-steel">
+      <PixelText variant="body" tone="steel" className="mt-2">
         {remaining === 0 ? 'Fully funded' : `${formatPence(remaining)} to go`}
         {goal.targetDate ? ` · due ${formatMonthKey(goal.targetDate)}` : ''}
       </PixelText>
@@ -88,6 +88,7 @@ function GoalRow({ goal }: { goal: Goal }) {
           value={amount}
           onChangeText={setAmount}
           keyboardType="decimal-pad"
+          numeric
           placeholder="Add to this"
           className="flex-1"
         />
@@ -177,6 +178,7 @@ export default function GoalsScreen() {
           value={cost}
           onChangeText={setCost}
           keyboardType="decimal-pad"
+          numeric
           placeholder="1200"
           className="mt-4"
           {...(costError ? { error: costError } : {})}
@@ -197,7 +199,7 @@ export default function GoalsScreen() {
           scroll
           className="mt-4"
         />
-        <PixelText variant="body" className="mt-2 text-steel">
+        <PixelText variant="body" tone="steel" className="mt-2">
           A deadline reserves what this needs each month before anything else is funded. Without
           one, priority decides its share.
         </PixelText>
@@ -211,8 +213,8 @@ export default function GoalsScreen() {
       </PixelPanel>
 
       {create.error ? (
-        <PixelPanel tone="slate" className="border-ember">
-          <PixelText variant="body" className="text-ember">
+        <PixelPanel tone="slate" borderTone="ember">
+          <PixelText variant="body" tone="ember">
             {create.error.message}
           </PixelText>
         </PixelPanel>

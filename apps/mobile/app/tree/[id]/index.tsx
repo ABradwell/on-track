@@ -1,5 +1,5 @@
 import type { NodeStatus } from '@on-track/core'
-import { PixelButton, PixelPanel, PixelProgressBar, PixelText } from '@on-track/pixel-ui'
+import { PixelButton, PixelPanel, PixelProgressBar, PixelText, type Tone } from '@on-track/pixel-ui'
 import { router, useLocalSearchParams } from 'expo-router'
 import * as Haptics from 'expo-haptics'
 import { useCallback, useMemo, useState } from 'react'
@@ -16,11 +16,11 @@ const STATUS_LABEL: Record<NodeStatus, string> = {
   complete: 'COMPLETE',
 }
 
-const STATUS_TONE: Record<NodeStatus, string> = {
-  locked: 'text-steel',
-  available: 'text-sky',
-  in_progress: 'text-amber',
-  complete: 'text-gold',
+const STATUS_TONE: Record<NodeStatus, Tone> = {
+  locked: 'steel',
+  available: 'sky',
+  in_progress: 'amber',
+  complete: 'gold',
 }
 
 export default function TreeScreen() {
@@ -86,8 +86,8 @@ export default function TreeScreen() {
 
       {error ? (
         <View className="px-4 pb-2">
-          <PixelPanel tone="slate" className="border-ember">
-            <PixelText variant="body" className="text-ember">
+          <PixelPanel tone="slate" borderTone="ember">
+            <PixelText variant="body" tone="ember">
               {error.message}
             </PixelText>
           </PixelPanel>
@@ -114,13 +114,13 @@ export default function TreeScreen() {
               <PixelText variant="title" className="flex-1 pr-2">
                 {selected.title}
               </PixelText>
-              <PixelText variant="label" className={STATUS_TONE[status]}>
+              <PixelText variant="label" tone={STATUS_TONE[status]}>
                 {STATUS_LABEL[status]}
               </PixelText>
             </View>
 
             {selected.description ? (
-              <PixelText variant="body" className="mt-2 text-bone">
+              <PixelText variant="body" tone="bone" className="mt-2">
                 {selected.description}
               </PixelText>
             ) : null}
@@ -131,7 +131,7 @@ export default function TreeScreen() {
                   ? `NEEDS ${prerequisites.join(', ')}`
                   : 'NO PREREQUISITES'}
               </PixelText>
-              <PixelText variant="body" className="text-gold">
+              <PixelText variant="body" tone="gold">
                 {selected.xpValue} XP
               </PixelText>
             </View>

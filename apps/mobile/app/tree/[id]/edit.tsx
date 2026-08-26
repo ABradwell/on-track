@@ -55,7 +55,7 @@ function NodeEditor({
         />
       </View>
 
-      <PixelText variant="body" className="mt-1 text-steel">
+      <PixelText variant="body" tone="steel" className="mt-1">
         {node.xpValue} XP
         {prerequisites.length > 0
           ? ` · needs ${prerequisites.map((p) => p.title).join(', ')}`
@@ -70,6 +70,7 @@ function NodeEditor({
             value={xp}
             onChangeText={setXp}
             keyboardType="number-pad"
+            numeric
             className="mt-4"
             {...(xpValid ? {} : { error: 'Whole numbers only' })}
           />
@@ -88,7 +89,7 @@ function NodeEditor({
               <PixelText variant="label">PREREQUISITES</PixelText>
               {prerequisites.map((prerequisite) => (
                 <View key={prerequisite.id} className="mt-2 flex-row items-center justify-between">
-                  <PixelText variant="body" className="flex-1 pr-2 text-bone">
+                  <PixelText variant="body" tone="bone" className="flex-1 pr-2">
                     {prerequisite.title}
                   </PixelText>
                   <PixelButton
@@ -114,7 +115,7 @@ function NodeEditor({
                 onChange={(fromId) => link.mutate({ from: fromId, to: node.id })}
                 scroll
               />
-              <PixelText variant="body" className="mt-2 text-steel">
+              <PixelText variant="body" tone="steel" className="mt-2">
                 A skill can need several. All of them must be complete before it unlocks.
               </PixelText>
             </View>
@@ -129,7 +130,7 @@ function NodeEditor({
           />
 
           {error ? (
-            <PixelText variant="body" className="mt-3 text-ember">
+            <PixelText variant="body" tone="ember" className="mt-3">
               {error.message}
             </PixelText>
           ) : null}
@@ -191,8 +192,8 @@ export default function EditTreeScreen() {
       </View>
 
       {error ? (
-        <PixelPanel tone="slate" className="border-ember">
-          <PixelText variant="body" className="text-ember">
+        <PixelPanel tone="slate" borderTone="ember">
+          <PixelText variant="body" tone="ember">
             {error.message}
           </PixelText>
         </PixelPanel>
@@ -213,9 +214,10 @@ export default function EditTreeScreen() {
           value={xp}
           onChangeText={setXp}
           keyboardType="number-pad"
+          numeric
           className="mt-4"
         />
-        <PixelText variant="body" className="mt-2 text-steel">
+        <PixelText variant="body" tone="steel" className="mt-2">
           Weight harder skills higher. Tree progress is measured in XP, not in how many boxes are
           ticked.
         </PixelText>
@@ -238,7 +240,7 @@ export default function EditTreeScreen() {
         />
 
         {create.error ? (
-          <PixelText variant="body" className="mt-2 text-ember">
+          <PixelText variant="body" tone="ember" className="mt-2">
             {create.error.message}
           </PixelText>
         ) : null}

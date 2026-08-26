@@ -1,5 +1,5 @@
 import { formatMonthKey, formatPence, ROUTE_LABELS, type Goal } from '@on-track/core'
-import { PixelButton, PixelPanel, PixelProgressBar, PixelText } from '@on-track/pixel-ui'
+import { PixelButton, PixelPanel, PixelProgressBar, PixelText, type Tone } from '@on-track/pixel-ui'
 import { router } from 'expo-router'
 import { ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -7,27 +7,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { usePlan } from '@/features/plan/usePlan'
 
 /**
- * Tailwind scans source for complete class strings, so a colour class has to
- * be written out in full. Building one with `text-${tone}` produces a class
- * that is never generated and a value that silently renders unstyled.
+ * A label and its value. The value renders in the display face because
+ * Pixelify Sans draws `5` almost identically to `S` at body size, which turns
+ * "£350" into "£3S0" on a figure someone is deciding against.
  */
-const ROW_TONES = {
-  mist: 'text-mist',
-  bone: 'text-bone',
-  gold: 'text-gold',
-  sky: 'text-sky',
-  amber: 'text-amber',
-  ember: 'text-ember',
-  steel: 'text-steel',
-} as const
-
-type RowTone = keyof typeof ROW_TONES
-
-function Row({ label, value, tone = 'mist' }: { label: string; value: string; tone?: RowTone }) {
+function Row({ label, value, tone = 'mist' }: { label: string; value: string; tone?: Tone }) {
   return (
     <View className="flex-row items-center justify-between py-1">
       <PixelText variant="body">{label}</PixelText>
-      <PixelText variant="body" className={ROW_TONES[tone]}>
+      <PixelText variant="money" tone={tone}>
         {value}
       </PixelText>
     </View>
@@ -82,7 +70,7 @@ function GoalCard({
         <PixelText variant="title" className="flex-1 pr-2">
           {goal.name}
         </PixelText>
-        <PixelText variant="body" className="text-gold">
+        <PixelText variant="money" tone="gold">
           {formatPence(goal.saved)} / {formatPence(goal.targetCost)}
         </PixelText>
       </View>
@@ -124,8 +112,8 @@ export default function PlanScreen() {
   if (error) {
     return (
       <Screen>
-        <PixelPanel tone="slate" className="border-ember">
-          <PixelText variant="title" className="text-ember">
+        <PixelPanel tone="slate" borderTone="ember">
+          <PixelText variant="title" tone="ember">
             COULD NOT LOAD
           </PixelText>
           <PixelText variant="body" className="mt-2">
@@ -156,8 +144,8 @@ export default function PlanScreen() {
   return (
     <Screen>
       {isDemo ? (
-        <PixelPanel tone="slate" className="border-arcane">
-          <PixelText variant="title" className="text-arcane">
+        <PixelPanel tone="slate" borderTone="arcane">
+          <PixelText variant="title" tone="arcane">
             PLACEHOLDER DATA
           </PixelText>
           <PixelText variant="body" className="mt-2">
@@ -167,8 +155,8 @@ export default function PlanScreen() {
       ) : null}
 
       {!netPay.verified ? (
-        <PixelPanel tone="slate" className="border-ember">
-          <PixelText variant="title" className="text-ember">
+        <PixelPanel tone="slate" borderTone="ember">
+          <PixelText variant="title" tone="ember">
             UNVERIFIED TAX YEAR
           </PixelText>
           <PixelText variant="body" className="mt-2">
@@ -208,12 +196,15 @@ export default function PlanScreen() {
         <PixelText variant="title">MONTHLY SURPLUS</PixelText>
         <PixelText
           variant="stat"
-          className={monthlySurplus < 0 ? 'mt-2 text-2xl text-ember' : 'mt-2 text-2xl'}
+          tone={monthlySurplus < 0 ? 'ember' : 'gold'}
+          className="mt-2 text-2xl"
         >
           {formatPence(monthlySurplus)}
         </PixelText>
+        {/* Nested so the figure gets the legible face while the sentence
+            around it stays in body copy. */}
         <PixelText variant="body" className="mt-1">
-          after {formatPence(monthlyOutgoings)} of outgoings
+          after <PixelText variant="money">{formatPence(monthlyOutgoings)}</PixelText> of outgoings
         </PixelText>
         <PixelButton
           label="EDIT OUTGOINGS"
@@ -225,13 +216,13 @@ export default function PlanScreen() {
 
       {goals.length > 0 ? (
         <PixelPanel tone="slate">
-          <PixelText variant="title" className="text-gold">
+          <PixelText variant="title" tone="gold">
             RECOMMENDED ROUTE
           </PixelText>
           <PixelText variant="stat" className="mt-2">
             {ROUTE_LABELS[comparison.recommended]}
           </PixelText>
-          <PixelText variant="body" className="mt-2 text-bone">
+          <PixelText variant="body" tone="bone" className="mt-2">
             {comparison.rationale}
           </PixelText>
         </PixelPanel>

@@ -10,6 +10,12 @@ export interface PixelInputProps extends Omit<TextInputProps, 'className'> {
   error?: string
   /** Rendered inside the field, before the value. Use for a currency symbol. */
   prefix?: string
+  /**
+   * Render the value in the display face. Use for any field holding a figure:
+   * Pixelify Sans draws `5` almost identically to `S`, so a typed "950" reads
+   * back as "9S0".
+   */
+  numeric?: boolean
   className?: string
 }
 
@@ -24,6 +30,7 @@ export function PixelInput({
   label,
   error,
   prefix,
+  numeric = false,
   className = '',
   onFocus,
   onBlur,
@@ -49,7 +56,7 @@ export function PixelInput({
         ) : null}
 
         <TextInput
-          className="flex-1 font-body text-base text-bone"
+          className={`flex-1 text-bone ${numeric ? 'font-display text-xs' : 'font-body text-base'}`}
           placeholderTextColor={COLORS.steel}
           selectionColor={COLORS.gold}
           onFocus={(event) => {

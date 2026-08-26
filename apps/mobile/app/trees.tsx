@@ -21,7 +21,7 @@ function TemplateCard({ template }: { template: TreeBlueprint }) {
     <PixelPanel>
       <PixelText variant="title">{template.title}</PixelText>
       {template.description ? (
-        <PixelText variant="body" className="mt-2 text-bone">
+        <PixelText variant="body" tone="bone" className="mt-2">
           {template.description}
         </PixelText>
       ) : null}
@@ -40,7 +40,7 @@ function TemplateCard({ template }: { template: TreeBlueprint }) {
       />
 
       {create.error ? (
-        <PixelText variant="body" className="mt-2 text-ember">
+        <PixelText variant="body" tone="ember" className="mt-2">
           {create.error.message}
         </PixelText>
       ) : null}
@@ -70,8 +70,8 @@ export default function TreesScreen() {
       </View>
 
       {isDemo ? (
-        <PixelPanel tone="slate" className="border-arcane">
-          <PixelText variant="body" className="text-arcane">
+        <PixelPanel tone="slate" borderTone="arcane">
+          <PixelText variant="body" tone="arcane">
             Placeholder mode. You can explore the seeded tree, but saving needs Supabase.
           </PixelText>
           <PixelButton
@@ -83,8 +83,8 @@ export default function TreesScreen() {
       ) : null}
 
       {error ? (
-        <PixelPanel tone="slate" className="border-ember">
-          <PixelText variant="body" className="text-ember">
+        <PixelPanel tone="slate" borderTone="ember">
+          <PixelText variant="body" tone="ember">
             {error.message}
           </PixelText>
         </PixelPanel>
@@ -109,7 +109,7 @@ export default function TreesScreen() {
               <PixelPanel key={tree.id}>
                 <PixelText variant="title">{tree.title}</PixelText>
                 {tree.description ? (
-                  <PixelText variant="body" className="mt-1 text-bone">
+                  <PixelText variant="body" tone="bone" className="mt-1">
                     {tree.description}
                   </PixelText>
                 ) : null}
@@ -143,8 +143,8 @@ export default function TreesScreen() {
           )}
 
           {(fork.error ?? remove.error) ? (
-            <PixelPanel tone="slate" className="border-ember">
-              <PixelText variant="body" className="text-ember">
+            <PixelPanel tone="slate" borderTone="ember">
+              <PixelText variant="body" tone="ember">
                 {(fork.error ?? remove.error)?.message}
               </PixelText>
             </PixelPanel>
@@ -154,7 +154,7 @@ export default function TreesScreen() {
 
       <View className="gap-3">
         <PixelText variant="title">TEMPLATES</PixelText>
-        <PixelText variant="body" className="text-steel">
+        <PixelText variant="body" tone="steel">
           A copy becomes yours to edit. Progress is tracked per person, so you and your partner can
           work the same tree at your own pace.
         </PixelText>

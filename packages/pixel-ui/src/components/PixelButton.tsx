@@ -43,7 +43,13 @@ export function PixelButton({
       className={`relative ${disabled ? 'opacity-50' : ''} ${className}`}
       {...rest}
     >
-      <View className="absolute bg-void" style={{ left: 4, top: 4, right: -4, bottom: -4 }} />
+      {/* Decorative only: without pointerEvents="none" this layer can swallow
+          touches meant for the button face. */}
+      <View
+        className="absolute bg-void"
+        style={{ left: 4, top: 4, right: -4, bottom: -4 }}
+        pointerEvents="none"
+      />
       <View
         className={`border-4 px-4 py-3 ${palette.face}`}
         style={{ transform: [{ translateX: offset }, { translateY: offset }] }}

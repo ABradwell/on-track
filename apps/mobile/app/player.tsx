@@ -1,23 +1,16 @@
 import { ACHIEVEMENTS, formatPence } from '@on-track/core'
-import { PixelButton, PixelPanel, PixelProgressBar, PixelText } from '@on-track/pixel-ui'
+import { PixelButton, PixelPanel, PixelProgressBar, PixelText, type Tone } from '@on-track/pixel-ui'
 import { router } from 'expo-router'
 import { ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { usePlayer } from '@/features/player/usePlayer'
 
-function Stat({ label, value, tone = 'bone' }: { label: string; value: string; tone?: string }) {
-  const TONES: Record<string, string> = {
-    bone: 'text-bone',
-    gold: 'text-gold',
-    sky: 'text-sky',
-    ember: 'text-ember',
-  }
-
+function Stat({ label, value, tone = 'bone' }: { label: string; value: string; tone?: Tone }) {
   return (
     <View className="min-w-[45%] flex-1 border-4 border-steel bg-ink p-3">
       <PixelText variant="label">{label}</PixelText>
-      <PixelText variant="stat" className={`mt-2 ${TONES[tone] ?? TONES.bone}`}>
+      <PixelText variant="stat" tone={tone} className="mt-2">
         {value}
       </PixelText>
     </View>
@@ -49,16 +42,16 @@ export default function PlayerScreen() {
       </View>
 
       {isDemo ? (
-        <PixelPanel tone="slate" className="border-arcane">
-          <PixelText variant="body" className="text-arcane">
+        <PixelPanel tone="slate" borderTone="arcane">
+          <PixelText variant="body" tone="arcane">
             Placeholder player. Sign in with Supabase configured to see your own.
           </PixelText>
         </PixelPanel>
       ) : null}
 
       {error ? (
-        <PixelPanel tone="slate" className="border-ember">
-          <PixelText variant="body" className="text-ember">
+        <PixelPanel tone="slate" borderTone="ember">
+          <PixelText variant="body" tone="ember">
             {error.message}
           </PixelText>
         </PixelPanel>
@@ -72,17 +65,17 @@ export default function PlayerScreen() {
         <>
           <PixelPanel tone="slate">
             <View className="flex-row items-baseline justify-between">
-              <PixelText variant="display" className="text-gold">
+              <PixelText variant="display" tone="gold">
                 LV {level.level}
               </PixelText>
-              <PixelText variant="body" className="text-mist">
+              <PixelText variant="body" tone="mist">
                 {level.xpIntoLevel} / {level.xpForNextLevel} XP
               </PixelText>
             </View>
 
             <PixelProgressBar value={level.fraction} tone="gold" segments={20} className="mt-3" />
 
-            <PixelText variant="body" className="mt-2 text-steel">
+            <PixelText variant="body" tone="steel" className="mt-2">
               {level.xpForNextLevel - level.xpIntoLevel} XP to level {level.level + 1}
             </PixelText>
           </PixelPanel>
@@ -99,8 +92,8 @@ export default function PlayerScreen() {
           </View>
 
           {streak.atRisk && streak.current > 0 ? (
-            <PixelPanel tone="slate" className="border-amber">
-              <PixelText variant="body" className="text-amber">
+            <PixelPanel tone="slate" borderTone="amber">
+              <PixelText variant="body" tone="amber">
                 Nothing logged this month yet. Your {streak.current} month streak is still alive
                 until the month ends.
               </PixelText>
@@ -128,7 +121,7 @@ export default function PlayerScreen() {
                       {achievement.title}
                     </PixelText>
                     {earned ? (
-                      <PixelText variant="label" className="text-gold">
+                      <PixelText variant="label" tone="gold">
                         EARNED
                       </PixelText>
                     ) : null}

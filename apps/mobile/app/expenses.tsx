@@ -71,8 +71,8 @@ export default function ExpensesScreen() {
         <PixelText variant="stat" className="mt-1 text-xl">
           {formatPence(monthlyTotal)}
         </PixelText>
-        <PixelText variant="body" className="mt-1 text-steel">
-          Weekly costs are counted as 52 weeks over 12 months, not four weeks a month.
+        <PixelText variant="body" tone="steel" className="mt-1">
+          Weekly costs are spread across the full year, not counted as four weeks a month.
         </PixelText>
       </PixelPanel>
 
@@ -92,6 +92,7 @@ export default function ExpensesScreen() {
           value={amount}
           onChangeText={setAmount}
           keyboardType="decimal-pad"
+          numeric
           placeholder="950"
           className="mt-4"
           {...(amountError ? { error: amountError } : {})}
@@ -105,7 +106,7 @@ export default function ExpensesScreen() {
         />
 
         {amountPence !== null && frequency !== 'monthly' ? (
-          <PixelText variant="body" className="mt-3 text-steel">
+          <PixelText variant="body" tone="steel" className="mt-3">
             That is {formatPence(toMonthly(amountPence, frequency))} a month.
           </PixelText>
         ) : null}
@@ -119,8 +120,8 @@ export default function ExpensesScreen() {
       </PixelPanel>
 
       {(create.error ?? remove.error) ? (
-        <PixelPanel tone="slate" className="border-ember">
-          <PixelText variant="body" className="text-ember">
+        <PixelPanel tone="slate" borderTone="ember">
+          <PixelText variant="body" tone="ember">
             {(create.error ?? remove.error)?.message}
           </PixelText>
         </PixelPanel>
@@ -142,11 +143,14 @@ export default function ExpensesScreen() {
               <View className="flex-row items-center justify-between">
                 <View className="flex-1 pr-3">
                   <PixelText variant="title">{expense.label}</PixelText>
-                  <PixelText variant="body" className="mt-1">
-                    {formatPence(expense.amount)} {expense.frequency}
+                  <PixelText variant="money" tone="gold" className="mt-2">
+                    {formatPence(expense.amount)}
                     {expense.frequency === 'monthly'
                       ? ''
-                      : ` · ${formatPence(toMonthly(expense.amount, expense.frequency))}/mo`}
+                      : ` = ${formatPence(toMonthly(expense.amount, expense.frequency))}/mo`}
+                  </PixelText>
+                  <PixelText variant="label" className="mt-1">
+                    {expense.frequency}
                   </PixelText>
                 </View>
                 <PixelButton

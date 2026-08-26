@@ -2,14 +2,40 @@ import { View, type ViewProps } from 'react-native'
 
 type Tone = 'ink' | 'slate' | 'void'
 
-const TONES: Record<Tone, string> = {
-  void: 'bg-void border-slate',
-  ink: 'bg-ink border-steel',
-  slate: 'bg-slate border-mist',
+export type BorderTone = 'steel' | 'mist' | 'slate' | 'gold' | 'ember' | 'amber' | 'arcane' | 'sky'
+
+const FILLS: Record<Tone, string> = {
+  void: 'bg-void',
+  ink: 'bg-ink',
+  slate: 'bg-slate',
+}
+
+/**
+ * Border colour is its own prop for the same reason text colour is: two
+ * `border-color` utilities on one element resolve by stylesheet order, so an
+ * override passed through className was being honoured or ignored
+ * unpredictably. Both banner panels rendered the same grey because of it.
+ */
+const BORDERS: Record<BorderTone, string> = {
+  steel: 'border-steel',
+  mist: 'border-mist',
+  slate: 'border-slate',
+  gold: 'border-gold',
+  ember: 'border-ember',
+  amber: 'border-amber',
+  arcane: 'border-arcane',
+  sky: 'border-sky',
+}
+
+const DEFAULT_BORDER: Record<Tone, BorderTone> = {
+  void: 'slate',
+  ink: 'steel',
+  slate: 'mist',
 }
 
 export interface PixelPanelProps extends ViewProps {
   tone?: Tone
+  borderTone?: BorderTone
   /** Draw the hard offset shadow behind the panel. */
   raised?: boolean
   className?: string
@@ -24,11 +50,14 @@ export interface PixelPanelProps extends ViewProps {
  */
 export function PixelPanel({
   tone = 'ink',
+  borderTone,
   raised = true,
   className = '',
   children,
   ...rest
 }: PixelPanelProps) {
+  const border = BORDERS[borderTone ?? DEFAULT_BORDER[tone]]
+
   return (
     <View className="relative">
       {raised ? (
@@ -39,7 +68,7 @@ export function PixelPanel({
         />
       ) : null}
 
-      <View className={`border-4 p-4 ${TONES[tone]} ${className}`} {...rest}>
+      <View className={`border-4 p-4 ${FILLS[tone]} ${border} ${className}`} {...rest}>
         {children}
       </View>
     </View>

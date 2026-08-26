@@ -44,8 +44,8 @@ export function SignInScreen() {
           disabled={busy}
         />
       ) : (
-        <PixelPanel tone="slate" className="border-ember">
-          <PixelText variant="title" className="text-ember">
+        <PixelPanel tone="slate" borderTone="ember">
+          <PixelText variant="title" tone="ember">
             NOT CONFIGURED
           </PixelText>
           <PixelText variant="body" className="mt-2">
@@ -55,8 +55,8 @@ export function SignInScreen() {
       )}
 
       {error ? (
-        <PixelPanel tone="slate" className="mt-4 border-ember">
-          <PixelText variant="body" className="text-ember">
+        <PixelPanel tone="slate" borderTone="ember" className="mt-4">
+          <PixelText variant="body" tone="ember">
             {error}
           </PixelText>
         </PixelPanel>

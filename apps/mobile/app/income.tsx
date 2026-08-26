@@ -95,8 +95,8 @@ export default function IncomeScreen() {
       </View>
 
       {isDemo ? (
-        <PixelPanel tone="slate" className="border-arcane">
-          <PixelText variant="body" className="text-arcane">
+        <PixelPanel tone="slate" borderTone="arcane">
+          <PixelText variant="body" tone="arcane">
             Placeholder mode. Sign in with Supabase configured to save changes.
           </PixelText>
         </PixelPanel>
@@ -109,6 +109,7 @@ export default function IncomeScreen() {
           value={gross}
           onChangeText={setGross}
           keyboardType="decimal-pad"
+          numeric
           placeholder="52000"
           {...(grossError ? { error: grossError } : {})}
         />
@@ -119,6 +120,7 @@ export default function IncomeScreen() {
           value={pension}
           onChangeText={setPension}
           keyboardType="decimal-pad"
+          numeric
           placeholder="5"
           className="mt-4"
           {...(pensionError ? { error: pensionError } : {})}
@@ -131,7 +133,7 @@ export default function IncomeScreen() {
           onChange={setScheme}
           className="mt-4"
         />
-        <PixelText variant="body" className="mt-2 text-steel">
+        <PixelText variant="body" tone="steel" className="mt-2">
           {scheme === 'salary_sacrifice'
             ? 'Given up before payment, so it reduces both income tax and National Insurance.'
             : scheme === 'net_pay'
@@ -158,7 +160,7 @@ export default function IncomeScreen() {
           options={REGIONS}
           onChange={setRegion}
         />
-        <PixelText variant="body" className="mt-2 text-steel">
+        <PixelText variant="body" tone="steel" className="mt-2">
           Scotland sets its own income tax bands. National Insurance and student loans are the same
           across the UK.
         </PixelText>
@@ -174,8 +176,8 @@ export default function IncomeScreen() {
       ) : null}
 
       {save.error ? (
-        <PixelPanel tone="slate" className="border-ember">
-          <PixelText variant="body" className="text-ember">
+        <PixelPanel tone="slate" borderTone="ember">
+          <PixelText variant="body" tone="ember">
             {save.error.message}
           </PixelText>
         </PixelPanel>
